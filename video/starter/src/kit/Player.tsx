@@ -12,7 +12,7 @@ export const PLAYER = {
   vertical: { w: 810, h: 1440 },
 };
 
-const BAR = 72;
+const BAR = 88;
 const PAD = 28;
 
 export const videoTimeAt = (frame: number, keys: PlayKey[]) => {
@@ -96,9 +96,9 @@ export const Player = ({ box, timeline, length, label, content, overlay, barRigh
           <div style={{ position: "absolute", left: PAD, right: PAD, top: 9, height: 6, borderRadius: 3, background: "#ffffff30" }} />
           <div style={{ position: "absolute", left: PAD, width: head.x - PAD, top: 9, height: 6, borderRadius: 3, background: c.phos }} />
           <div style={{ position: "absolute", left: head.x - 9, top: 3, width: 18, height: 18, borderRadius: 9, background: c.ink, boxShadow: "0 2px 8px rgba(0,0,0,0.5)" }} />
-          <div style={{ position: "absolute", left: PAD, right: PAD, top: 28, height: 36, display: "flex", alignItems: "center", gap: 18 }}>
+          <div style={{ position: "absolute", left: PAD, right: PAD, top: 30, height: 52, display: "flex", alignItems: "center", gap: 18 }}>
             <PlayIcon playing={isPlaying(frame, timeline)} />
-            <span style={{ fontFamily: mono, fontSize: 22, color: c.ink2 }}>
+            <span style={{ fontFamily: mono, fontSize: 26, color: c.ink2 }}>
               {clock(t)} / {clock(length)}
             </span>
             <div style={{ marginLeft: "auto" }}>{barRight}</div>

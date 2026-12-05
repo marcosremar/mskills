@@ -1,7 +1,7 @@
 import * as boards from "../src/storyboard";
 import { FPS, frames, sceneStarts, totalFrames, visibleCut, type Scene, type VideoProps } from "../src/storyboard";
 
-const PACES: Record<string, [number, number]> = { default: [2.1, 2.9], brand: [1.1, 1.9], news: [2.6, 3.5], short: [2.1, 3.2] };
+const PACES: Record<string, [number, number]> = { default: [2.1, 2.9], brand: [1.1, 1.9], news: [2.6, 3.5], short: [2.1, 3.2], lesson: [1.4, 2.4] };
 const paceArg = process.argv.indexOf("--pace");
 const PACE = paceArg > 0 ? process.argv[paceArg + 1] : "default";
 if (!PACES[PACE]) throw new Error(`--pace must be one of ${Object.keys(PACES).join(", ")}`);
@@ -60,11 +60,13 @@ if (build === null || runUp === null) warnings.push("pacing not checked: no shot
 const enters = scenes.filter((s) => s.kind !== "end").map((s) => s.enter ?? "enter");
 if (enters.length >= 4 && enters.filter((e) => e === "enter").length / enters.length > 0.5) problems.push(`${enters.filter((e) => e === "enter").length} of ${enters.length} scenes bring their text in the same way; set enter: append, swap or hold where the line continues across the cut`);
 const turn = scenes.findIndex((s) => s.turn);
+if (turn >= 0 && !scenes[turn].cause) problems.push(`${scenes[turn].id}: the turn has no cause; write what is readable or audible on screen just before the reaction (the punchline, the subtitle, the sound), so the viewer gets it before the character reacts`);
 if (turn >= 0 && !scenes[turn].payoff) problems.push(`${scenes[turn].id}: the turn has no payoff; write the visible action that shows the change (a face, a hand, a behaviour that is different), not a caption`);
 if (turn < 0) warnings.push("no scene has turn: true; the music swell and the arc check need one");
 else {
   const share = cuts[turn] / total;
-  if (total / FPS >= 30 && (share < 0.55 || share > 0.8)) warnings.push(`turn starts at ${(share * 100).toFixed(0)} % of the film; aim for 65-75 %`);
+  if (PACE === "lesson" && (share < 0.35 || share > 0.65)) warnings.push(`turn starts at ${(share * 100).toFixed(0)} %; a lesson turns at 40-60 % so the practice and the viewer turn fit after it`);
+  else if (PACE !== "lesson" && total / FPS >= 30 && (share < 0.55 || share > 0.8)) warnings.push(`turn starts at ${(share * 100).toFixed(0)} % of the film; aim for 65-75 %`);
   if (total / FPS < 30 && share > 0.8) warnings.push(`turn starts at ${(share * 100).toFixed(0)} %; under 30 s the payoff can land early, but leave room to see it`);
   console.log(`turn window ${(cuts[turn] / FPS).toFixed(2)} ${(ends[turn] / FPS).toFixed(2)} (pass to scripts/arc-check.sh)`);
 }

@@ -88,6 +88,9 @@ What the table says: every clip speaks and shows text within 1 s (Notion's type-
 - After any prompt to the viewer ("À toi.", "Repeat", a quiz question), hold ≥ 3 s with the line on screen before the end, in every length.
 - What the story says happened, the pictures show: a list of three saved words needs three saves on screen, or a caption that says the others came earlier.
 
+- **Viewer turn:** during the pause no Portuguese chunk of the answer is on screen (OCR every frame of the pause; any visible answer word fails), and the hook that showed the answer leaves before the pause. The prompt names the function ("Il parle trop vite : demande-lui de ralentir") and the model answer is exactly the phrase taught for it.
+- **Gloss at the payoff:** fully in the learner's language; a culture word stays in L2 only with a bracket (« pão de queijo (petit pain au fromage) »).
+- **Fast vs slow line:** the not-understood line is shown as hidden or blurred, never fully printed, and the slow repeat is at least 1.5× its length.
 - **Muted hook at phone size:** look at frame 0 at 360 px wide and read only text set at ≥ 56 px (at 1080 wide); the hook must make sense from that alone. A number or word the hook depends on never sits in a small kicker.
 - **No face at the payoff:** name the reaction stand-in in the storyboard's `payoff` (a counter that ticks, a list that grows, a waveform that lands as text); a button lighting up alone is not a reaction.
 
@@ -123,7 +126,9 @@ export const shortSchema = z.object({
     props.lines.reduce((s, l) => s + l.seconds, 0) + 2)) })} />
 ```
 
-Per-word captions inside `Short`: load `staticFile(props.captions)` with `delayRender`, then `const { pages } = createTikTokStyleCaptions({ captions, combineTokensWithinMilliseconds: 800 })`; render each page in a `<Sequence from={page.startMs / 1000 * fps} durationInFrames={...}>` and colour the token whose `fromMs ≤ now < toMs` with `phos`. Or install the Basic Captions element (`npx remotion elements use https://www.remotion.dev/elements/captions/basic-captions/ --composition Short --yes`) per the official `remotion-captions` skill and restyle it with the brand tokens.
+Per-word captions inside `Short`: load `staticFile(props.captions)` with `delayRender`, then `const { pages } = createTikTokStyleCaptions({ captions, combineTokensWithinMilliseconds: 800 })`; render each page in a `<Sequence from={page.startMs / 1000 * fps} durationInFrames={...}>` and colour the token whose `fromMs ≤ now < toMs` with `phos`. For an L2 line being learned, use the kit's `KaraokeLine` instead (`starter/src/kit/`, `../remotion.md` § UI kit): `<KaraokeLine words={toWords(json)} startFrame={voStart} l1="Je suis sérieux." boxed />` keeps the whole line static, lights the spoken word and puts L1 under it; `toWords` reads `{word, start, end}[]`, `Caption[]` or the `whisper-cli -ml 1 -oj` JSON.
+
+A one-object tip (the camera follows one player, no cuts) is built from the kit, not the scene kinds: `Player` at `PLAYER.inShort` (960×540) on the 1080×1920 canvas with its `box` from `layoutAt(frame, layouts)` so it changes size instead of cutting (`Morph` for any other container), `KaraokeLine` in its `overlay`, `Cursor` with a `click` key on the word (or anchored inside it with `KaraokeLine`'s `slot`), `WordCard` + `WordList` for the saved word. `KitDemo` registered at 1080×1920 shows that layout. Or install the Basic Captions element (`npx remotion elements use https://www.remotion.dev/elements/captions/basic-captions/ --composition Short --yes`) per the official `remotion-captions` skill and restyle it with the brand tokens.
 
 Series render, one episode per props file, same template:
 

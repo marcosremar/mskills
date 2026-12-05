@@ -15,6 +15,7 @@ type Common = {
   shot?: "wide" | "medium" | "close" | "insert";
   enter?: "enter" | "append" | "swap" | "hold";
   payoff?: string;
+  cause?: string;
   voAt?: number;
   music?: number;
   room?: number;
@@ -105,6 +106,7 @@ export const demo: VideoProps = {
       grade: "warm",
       turn: true,
       enter: "hold",
+      cause: "the translated line types onto the projector screen",
       payoff: "the room heads lift to the screen as the subtitle types on",
       music: 0.8,
       room: 0.3,

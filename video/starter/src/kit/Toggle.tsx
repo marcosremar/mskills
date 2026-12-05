@@ -12,22 +12,22 @@ export const Toggle = ({ at, offAt, label }: { at: number; offAt?: number; label
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 10,
-        height: 40,
-        padding: label ? "0 16px 0 10px" : "0 10px",
-        borderRadius: 20,
+        gap: 12,
+        height: 52,
+        padding: label ? "0 20px 0 12px" : "0 12px",
+        borderRadius: 26,
         border: `2px solid ${tint ? c.phos : "#ffffff40"}`,
         background: tint ? `${c.phos}26` : "rgba(8,13,15,0.6)",
         fontFamily: sans,
         fontWeight: 700,
-        fontSize: 20,
+        fontSize: 28,
         color: tint ? c.phos : c.ink2,
         scale: String(1 - flash * 0.06),
         boxShadow: tint ? `0 0 ${24 + flash * 30}px ${c.veil}66` : "none",
       }}
     >
-      <div style={{ position: "relative", width: 34, height: 20, borderRadius: 10, background: tint ? c.phos : "#ffffff40" }}>
-        <div style={{ position: "absolute", top: 3, left: 3 + on * 14, width: 14, height: 14, borderRadius: 7, background: c.screen }} />
+      <div style={{ position: "relative", width: 44, height: 26, borderRadius: 13, background: tint ? c.phos : "#ffffff40" }}>
+        <div style={{ position: "absolute", top: 4, left: 4 + on * 18, width: 18, height: 18, borderRadius: 9, background: c.screen }} />
       </div>
       {label}
     </div>

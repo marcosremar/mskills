@@ -1,5 +1,5 @@
 import { interpolate, useCurrentFrame } from "remotion";
-import { c, clamp, keyed, type Point } from "./keys";
+import { c, clamp, keyed, strictly, type Point } from "./keys";
 
 export type CursorKey = { at: number; x: number; y: number; click?: boolean; dragTo?: Point & { frames?: number } };
 
@@ -32,7 +32,7 @@ const pressAt = (frame: number, presses: Press[]) => {
   let down = 0;
   for (const p of presses) {
     if (frame >= p.from && frame <= p.to) down = 1;
-    else down = Math.max(down, interpolate(frame, [p.from - 3, p.from, p.to, p.to + 6], [0, 1, 1, 0], clamp));
+    else down = Math.max(down, interpolate(frame, strictly([p.from - 3, p.from, p.to, p.to + 6]), [0, 1, 1, 0], clamp));
   }
   return down;
 };

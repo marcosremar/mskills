@@ -145,7 +145,7 @@ export const Demo = ({ src, fromS, speed = 1, shots, step, children }: {
     <AbsoluteFill style={{ background: brand.colors.screen }}>
       <Camera shots={shots}>
         <Video src={staticFile(src)} trimBefore={Math.round(fromS * fps)} playbackRate={speed} muted objectFit="contain" />
-        {children /* cursor, click pulse, highlight ring, rebuilt panels, in recording px */}
+        {children /* kit pieces in recording px: <Cursor>, <Toggle>, <WordCard>, <Window> (starter/src/kit) */}
       </Camera>
       {step && <div style={{ position: "absolute", left: 96, bottom: 72, fontFamily: brand.fonts.mono, fontSize: 32, color: brand.colors.ink }}>{step}</div>}
       {speed !== 1 && <div style={{ position: "absolute", right: 96, top: 54, fontFamily: brand.fonts.mono, fontSize: 28, color: brand.colors.ink2 }}>{speed}× speed</div>}
@@ -157,4 +157,5 @@ export const Demo = ({ src, fromS, speed = 1, shots, step, children }: {
 - Shots: `[{at: 0, x: 960, y: 540, zoom: 1}, {at: 18, x: 700, y: 420, zoom: 1.8}, {at: 60, x: 700, y: 420, zoom: 1.8}, {at: 78, x: 960, y: 540, zoom: 1}]`. Repeat a key to hold, and let the move end one beat before the click.
 - Captions: VO captions follow `remotion-captions`. Step captions are separate from VO captions: put them in the step slot, and keep VO captions at the bottom centre.
 - Use the 9:16 layout, not a crop (`plates.md` § 7, `social.md`). Start the store cut as its own composition at 886×1920, ≤ 30 fps, captured clips only.
-- Rebuilt UI: components with `brand.ts` tokens, entering with the UI-snap easing (`craft.md` § Motion). A live subtitle appears in chunks, not letter by letter (`plates.md` § 3).
+- Rebuilt UI: start from the UI kit (`starter/src/kit/`, `../remotion.md` § UI kit) and copy `KitDemo.tsx` as the film's skeleton: `Player` (playhead from `{at, t, scrub?}` keys, so a rewind visibly undoes the video; `label="simulated interface"`), `Cursor` (`{at, x, y, click?, dragTo?}`; grab the knob at `playheadAt(box, t, length)`), `Toggle` in the player's `barRight`, `KaraokeLine` for a subtitle, `WordCard` + `WordList` + `slotAt` for "save it", `Window` for any other app, `Morph`/`layoutAt` for a panel that grows instead of a cut. Same tokens, UI-snap easing (`craft.md` § Motion). A live subtitle appears in chunks, not letter by letter (`plates.md` § 3).
+- Keys on the same frame are a cut; the kit accepts them. Starter `Camera` shots still need strictly increasing `at` (a cut = two keys on consecutive frames).

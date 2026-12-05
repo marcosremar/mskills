@@ -25,14 +25,16 @@ Fill this before the first narration and keep it here; never guess a pronunciati
 
 ## Apps
 
+This table is a summary, not a source: before a script, fetch each page the film mentions and write `claims.md` (claim · URL · quoted sentence · fetch date). A claim with no quoted sentence from the live page does not go in the film.
+
 | App | Line from the site | Page |
 |---|---|---|
-| ucast.me Live | "The translated subtitle, on the big screen and on every phone." Audience scans a QR code to read on their phone. Subtitles in 16 languages. | https://ucast.me/en/subtitles |
-| Spokenote | "Speak and the text appears where you type." Dictation in any app plus transcription of audio/video files. 10 languages. Free up to 30 min a month. | https://ucast.me/en/transcription |
-| Langwave | "Learn a language with the videos you already watch." Subtitle over any video with the translation below; click a word to save it. | https://ucast.me/en/langwave |
+| ucast.me Live | "The translated subtitle, on the big screen and on every phone." Up to two languages on the big screen; the audience scans a QR code to read in the language each picks, in the phone's browser, no app to install. Shorter subtitles that keep numbers, names and negations. (No language count on the page; checked 2026-12-05.) | https://ucast.me/en/subtitles |
+| Spokenote | "Speak and the text appears where you type." Hold the shortcut and speak: each sentence goes where the cursor is, in any app; stops by itself; transcribes whole audio and video files; history with search; TXT or SRT. Free up to 30 min a month. (No language count on the page; checked 2026-12-05.) | https://ucast.me/en/transcription |
+| Langwave | "Learn a language with the videos you already watch." Subtitle floating over any video or app with the translation below; go back or repeat sentence by sentence; automatic pause; click a word to save it, mark sentences, export to Anki; hide the translation to check yourself. | https://ucast.me/en/langwave |
 | ucast.me (desktop) | The program that installs and updates the apps. macOS 11+, Windows 10+. | https://ucast.me/en |
 
-Plans: prices "to be announced"; 7-day full trial, no card. Live Events plan adds dubbed voice, YouTube Live and a live mind map.
+Plans: prices "to be announced"; "7 days with everything to try it, from the day you create your account" (the page does not say "no card"). Live Events plan adds dubbed voice, YouTube Live and a live mind map.
 
 Audience: people who give talks, religious services, classes and streams; event organisers; people who dictate on Mac/PC; language learners who watch videos.
 

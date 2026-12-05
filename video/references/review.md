@@ -36,7 +36,7 @@ Scene counters ("01 / 06") · viewfinder or HUD frames · fade-on-gradient slide
 
 ```bash
 npx remotion render <Id> out/review --frames=0,15,30,... --image-format=png --sequence
-ffmpeg -i out/review/element-%03d.png -filter_complex tile=4x3 -frames:v 1 sheet.png   # contact sheet
+ffmpeg -pattern_type glob -i "out/review/*.png" -filter_complex tile=4x3 -frames:v 1 sheet.png   # contact sheet (glob: frame numbers are not consecutive)
 ```
 
 Make three sheets (HyperFrames `references/review.md`): each scene's start and middle; a strip across every cut (cut −6, −2, 0, +2, +6 frames); the beat frames scaled to 360 px wide, as on a phone. Render stills with the props you will ship, not the defaults.
@@ -50,6 +50,8 @@ Make three sheets (HyperFrames `references/review.md`): each scene's start and m
 - [ ] Spelling in every language on screen (read every text frame; OCR if available).
 - [ ] No generated-image artifacts (hands, garbled text, warping, faces drifting between shots).
 - [ ] Settled frames: once a camera move lands, no UI element, word or face is cut by the frame edge. Run `sh scripts/edge-check.sh` on the animatic too, not only the final; an unjudged FAIL blocks delivery. Write the landing framing of each move in the storyboard (what is fully in frame).
+- [ ] Every sound the VO or a caption names (a laugh, a dubbed voice, applause) is heard in the mix; every claim in the film is in `claims.md` with a quoted sentence from the live page.
+- [ ] The payoff's visual (a glow, a colour, a state) appears for the first time at the turn, never earlier in the film.
 - [ ] The reaction at the turn is visible in the 360 px sheet and, if sound carries it, audible above the music; a reaction you cannot see or hear on a phone is a P0.
 - [ ] The change is shown, not captioned: with captions hidden, the payoff frame alone shows that something is different (`payoff` in the storyboard).
 - [ ] First 3–5 s: a hook, ≥ 2 shots, brand by 5 s, makes sense muted (Google ABCD).

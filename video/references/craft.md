@@ -45,7 +45,7 @@ Scene duration ≈ VO words ÷ 2.4 + 0.5–1 s. Shots 4–8 s in a 60–90 s fil
 - Fall: music out, room tone up (never digital silence). Tension: music low. Turn: swell from the end of the last line into the payoff, ≥ +4 dB measured. Resolve: music at its natural ending on the end card.
 - Library tracks are flat (measured with librosa RMS per 4 s: Incompetech "Inspired" stays within ±1 dB for 2 min); the arc comes from the edit and the automation, not the track.
 - Cut the track on its beats (librosa `beat_track`) so its own ending lands on the end card: drop whole bars from the middle with a 0.08 s crossfade (`python scripts/beats.py fit <track> <seconds> public/music.wav`). Check where the track's own ending starts: a long fade-out fitted to a short film can sit under the turn and kill the swell; fit it a few seconds past the film's end and let the automation fade it, then confirm with `arc-check.sh` on the music stem.
-- Room tone: crowd walla made from TTS sentences in several languages, overlapped, `lowpass=1600,highpass=120,aecho`, loudnorm −26 LUFS, looped; or a recorded ambience with its licence.
+- Room tone: crowd walla must be unintelligible: TTS sentences in languages the film does not teach or show, reversed (`areverse`), at least 6 voices overlapped, `lowpass=700,highpass=120,aecho`, loudnorm −26 LUFS, looped; or a recorded ambience with its licence. Check it: run Whisper on the full mix in every window without VO; any word that is not in the script is a P1, and a P0 in a language lesson (it competes with the taught line and fills the viewer's silent turn). The level rule is the one in § Sound accents (−45 to −50 dBFS under silence, never louder than 12 dB under the VO).
 
 ## Seams
 

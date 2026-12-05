@@ -6,6 +6,7 @@ import { c } from "./keys";
 import { layoutAt, Morph, type Layout } from "./Morph";
 import { Player, playheadAt, type Box, type PlayKey } from "./Player";
 import { Toggle } from "./Toggle";
+import { Window } from "./Window";
 import { slotAt, WordCard, WordList, type ListBox } from "./WordCard";
 
 export const KIT_DEMO_FRAMES = 300;
@@ -34,7 +35,7 @@ const WORDS: TimedWord[] = [
 
 const layouts = (portrait: boolean) => {
   const player: Box = portrait ? { x: 60, y: 260, w: 960, h: 540 } : { x: 150, y: 140, w: 1200, h: 675 };
-  const list: ListBox = portrait ? { x: 100, y: 900, w: 880 } : { x: 1434, y: 174, w: 332 };
+  const list: ListBox = portrait ? { x: 100, y: 950, w: 880 } : { x: 1434, y: 210, w: 332 };
   const panel: Layout = portrait ? { at: 0, x: 60, y: 880, w: 960, h: 360 } : { at: 0, x: 1400, y: 140, w: 400, h: 675 };
   const small = portrait ? { ...player, y: 360, h: 420 } : { ...player, x: 220, y: 200, w: 1060, h: 596 };
   const morph: Layout[] = [
@@ -52,7 +53,7 @@ const layouts = (portrait: boolean) => {
 
 const cursorKeys = (box: Box, list: ListBox): CursorKey[] => {
   const head = (t: number) => playheadAt(box, t, LENGTH);
-  const toggle = { x: box.x + box.w - 110, y: box.y + box.h - 26 };
+  const toggle = { x: box.x + box.w - 150, y: box.y + box.h - 32 };
   const word = { x: box.x + box.w / 2 - 150, y: box.y + box.h - 176 };
   return [
     { at: 0, x: box.x + box.w * 0.6, y: box.y + box.h * 0.5 },
@@ -95,7 +96,9 @@ export const KitDemo = () => {
   return (
     <AbsoluteFill style={{ background: c.screen }}>
       <Camera shots={shots(width, height, player)}>
-        <Morph layouts={panels} />
+        <Morph layouts={panels} style={{ border: "none", background: "none" }}>
+          <Window title="Saved" />
+        </Morph>
         {frame >= T.toggle + 16 ? <WordList list={list} items={[{ l2: "épluchez", l1: "peel", meta: "French · cooking · 0:52", at: T.land }]} /> : null}
         <Player
           box={box}
@@ -104,7 +107,7 @@ export const KitDemo = () => {
           label="simulated interface"
           content={(t) => <Scene t={t} />}
           barRight={<Toggle at={T.toggle} label="Langwave" />}
-          overlay={<KaraokeLine words={WORDS} startFrame={100} l1={frame >= T.toggle + 6 ? "Peel the potatoes." : undefined} picked={frame >= T.click ? 0 : undefined} />}
+          overlay={<KaraokeLine words={WORDS} startFrame={100} boxed l1={frame >= T.toggle + 6 ? "Peel the potatoes." : undefined} picked={frame >= T.click ? 0 : undefined} />}
         />
         <WordCard l2="épluchez" l1="peel" from={from} to={slotAt(list, 0)} openAt={T.click + 2} flyAt={T.fly} landAt={T.land} />
         <Cursor keys={cursorKeys(player, list)} />
