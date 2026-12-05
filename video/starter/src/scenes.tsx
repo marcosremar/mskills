@@ -1,7 +1,7 @@
 import { loadFont as loadSans } from "@remotion/google-fonts/Archivo";
 import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
 import React from "react";
-import { AbsoluteFill, Img, interpolate, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Freeze, Img, interpolate, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { brand } from "./brand";
 import { dur, ease, stagger } from "./motion";
 
@@ -90,11 +90,13 @@ const Backdrop = () => {
   );
 };
 
-const Frame = ({ children, center = false }: { children: React.ReactNode; center?: boolean }) => {
+const Frame = ({ children, center = false, stillFrom }: { children: React.ReactNode; center?: boolean; stillFrom?: number }) => {
   const u = useUnit();
   return (
     <AbsoluteFill style={{ fontFamily: sans, color: c.ink }}>
-      <Backdrop />
+      <Freeze frame={stillFrom ?? 0} active={(f) => stillFrom !== undefined && f >= stillFrom}>
+        <Backdrop />
+      </Freeze>
       <AbsoluteFill
         style={{
           padding: `${110 * u}px ${96 * u}px`,
@@ -105,7 +107,9 @@ const Frame = ({ children, center = false }: { children: React.ReactNode; center
       >
         {children}
       </AbsoluteFill>
-      <Grain />
+      <Freeze frame={stillFrom ?? 0} active={(f) => stillFrom !== undefined && f >= stillFrom}>
+        <Grain />
+      </Freeze>
     </AbsoluteFill>
   );
 };
@@ -210,7 +214,7 @@ export const EndScene = ({ cta, url, fine }: { cta: string; url: string; fine?: 
   const u = useUnit();
   const logo = useProgress(0, dur.long);
   return (
-    <Frame center>
+    <Frame center stillFrom={30 + dur.medium}>
       <div style={{ opacity: logo, scale: String(0.85 + logo * 0.15), marginBottom: 40 * u }}>
         <Img src={staticFile("logo.svg")} style={{ width: 170 * u, height: 170 * u, filter: `drop-shadow(0 0 ${30 * u}px ${c.veil})` }} />
       </div>

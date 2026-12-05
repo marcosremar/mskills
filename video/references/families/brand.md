@@ -2,6 +2,10 @@
 
 60–120 s · 16:9 master for the site, YouTube and LinkedIn, with 9:16 and 1:1 cut-downs (`../social.md`). Read `../story.md` (arc, VO budget, claims) and `../craft.md` (editing, seams, sound) first; this file only adds what is specific to the family. Tags: [measured] = counted here on 2026-12-05; [practice], [vendor], [unverified] as in `../story.md`.
 
+## Reaction without faces (numbers)
+
+A shape figure reads as reacting on a phone only with all three: the whole figure tilts or bounces ≥ 6° or ≥ 4 % of its height within 6–10 frames, its light or colour changes (the accent arrives on her), and the shot is close enough that she fills ≥ 25 % of the frame height; a reaction on a wide shot where she is small is a P1. Laughs and applause come from a recorded source (Freesound CC0, credited in credits.md), never synthesized; check them by listening, since Whisper does not transcribe laughter.
+
 ## 1. When to use, and what it is not
 
 - Use it when the viewer should leave knowing **why the company exists**, not how a feature works: site "About", YouTube channel trailer, LinkedIn page, the opener of a talk or a funding deck.
