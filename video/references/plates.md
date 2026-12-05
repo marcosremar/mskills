@@ -28,7 +28,7 @@ Use when the user hands over a finished video, a deck or stills and asks for a b
 
 - Per shot a camera move chosen for the beat (push = tension, pull = reveal), plus a slow drift (a few px on sin/cos).
 - Grade per act (cold desaturated at the fall, warm after the turn) in one CSS `filter` per plate; never hue-rotate skin.
-- A reaction shot at the turn: reuse a wide plate of the room, re-framed, if no new picture exists.
+- A re-framed plate counts as a reaction only if the expression or posture changes from the shot before. A crop of the same smile is not a reaction: mark it "plate limit" in the report and propose a new plate (the listener's face, heads turning). Tested on the ucast.me film: the crop raised motion and editing scores, not emotional impact.
 - Continuity sheet: costume colours, skin tones, props; grade-match drifting plates to it.
 
 ## 5. What a rebuild cannot fix
