@@ -48,6 +48,10 @@
 
 90 s version of C: 10–12 entries, fall at 50–55 %, payoff at 85 %. Read rate ≤ 2 words/s for typed text: each entry stays ≥ 1 s + 0.3 s per word (`../craft.md` § Motion).
 
+**No faces available** (no photos, footage or generated people): prefer structure C, where the product's own text carries the story, or carry the turn by the moment's own sound: the protagonist's line in her own voice, a beat of silence, an audible reaction (a laugh, applause), and only then the narrator. A reaction drawn as small shapes must read at 360 px wide or it does not exist.
+
+**Montage:** each shot shows a state not seen before (the e-mail sent, the list grown, a new phone lit), with motion; never re-used frames of earlier scenes.
+
 ## 3. Script template
 
 ```

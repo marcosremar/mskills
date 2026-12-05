@@ -50,6 +50,7 @@ Make three sheets (HyperFrames `references/review.md`): each scene's start and m
 - [ ] Spelling in every language on screen (read every text frame; OCR if available).
 - [ ] No generated-image artifacts (hands, garbled text, warping, faces drifting between shots).
 - [ ] Settled frames: once a camera move lands, no UI element, word or face is cut by the frame edge. Run `sh scripts/edge-check.sh` on the animatic too, not only the final; an unjudged FAIL blocks delivery. Write the landing framing of each move in the storyboard (what is fully in frame).
+- [ ] The reaction at the turn is visible in the 360 px sheet and, if sound carries it, audible above the music; a reaction you cannot see or hear on a phone is a P0.
 - [ ] The change is shown, not captioned: with captions hidden, the payoff frame alone shows that something is different (`payoff` in the storyboard).
 - [ ] First 3–5 s: a hook, ≥ 2 shots, brand by 5 s, makes sense muted (Google ABCD).
 - [ ] Every reveal is judged on its landing frame: count-ups at their exact final value, titles fully set (layer `layer-motion-graphics`).
@@ -83,6 +84,8 @@ python scripts/beats.py cuts-from-storyboard public/music.wav     # each cut aga
 - [ ] Captions present on VO, synced, readable.
 - [ ] Emotional arc: energy (motion, loudness, cut rate) rises to a peak near the turn or reveal and resolves at the end. Measured on the music, not the mix (VO and room tone flatten the mix): render the music stem (`--codec=wav --props='{"music":"music.wav","stems":"music"}'`) and `arc-check.sh` must pass, the turn window (printed by `check-storyboard.ts`) ≥ 4 dB above the mean of the first 40 %. `check-mp4.sh` still prints the mix level per tenth for the overall shape.
 - [ ] Pacing: shots in the run-up (70–85 %) shorter on average than in the build (20–60 %) (`check-storyboard.ts` warns; Cutting, DeLong & Nothelfer 2010).
+- [ ] No frozen picture over 1.5 s outside the last 3 s (`check-mp4.sh` fails it).
+- [ ] No pause over 0.7 s inside a VO take (`vo-check.sh` warns): one file per sentence, timed by the storyboard.
 - [ ] No digital silence (below −60 dBFS) anywhere except the very end: silence plays as a dropout; a quiet beat keeps room tone.
 - [ ] No dip to black at the cuts (`check-mp4.sh` flags frames whose luma falls under 40 % of their neighbours).
 - [ ] No clipped text in any format: `edge-check.sh` on every render; open each flagged frame. A flag on a seam frame (blurred, mid-move) is the seam carrying the text out, not a clip; a flag on a settled frame is a P0. OCR misses stylized and tiny text, so a pass is not proof: the 360 px sheet still gets looked at.
@@ -95,7 +98,7 @@ python scripts/beats.py cuts-from-storyboard public/music.wav     # each cut aga
 - [ ] Music cleared for the platform: YouTube Audio Library for a monetized channel (CC BY tracks get third-party Content ID claims); Meta Sound Collection or a commercially licensed track for business Reels; TikTok Commercial Music Library for business TikTok.
 - [ ] Original, not reused: no other app's watermark, no reposted clips without commentary or a test of our own; a series varies its structure and adds analysis each episode (YouTube "inauthentic content").
 - [ ] Title and thumbnail promise only what the video shows; no keyword lists in the description; no QR code in TikTok videos.
-- [ ] 9:16 text in y 360–1420 and clear of the right 120 px; for a post boosted as a Meta ad, key text above y 1250.
+- [ ] 9:16 text in y 360–1420 and clear of the right 120 px (`edge-check.sh` on a portrait render fails it; a known breach is never self-graded below P1); for a post boosted as a Meta ad, key text above y 1250.
 - [ ] LinkedIn: native upload with burned-in captions.
 
 ## Credits
