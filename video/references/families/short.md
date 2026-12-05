@@ -88,6 +88,9 @@ What the table says: every clip speaks and shows text within 1 s (Notion's type-
 - After any prompt to the viewer ("À toi.", "Repeat", a quiz question), hold ≥ 3 s with the line on screen before the end, in every length.
 - What the story says happened, the pictures show: a list of three saved words needs three saves on screen, or a caption that says the others came earlier.
 
+- **Muted hook at phone size:** look at frame 0 at 360 px wide and read only text set at ≥ 56 px (at 1080 wide); the hook must make sense from that alone. A number or word the hook depends on never sits in a small kicker.
+- **No face at the payoff:** name the reaction stand-in in the storyboard's `payoff` (a counter that ticks, a list that grows, a waveform that lands as text); a button lighting up alone is not a reaction.
+
 ## 7. Never do (on top of `../social.md` § 3) and review checks
 
 - Never show the answer before the quiz pause ends; never have the L1 line disagree with the L2 line.

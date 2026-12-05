@@ -143,6 +143,7 @@ Measured on the 8 s test loop: AV1 164 KB (SSIM 0.997 vs master), VP9 154 KB (0.
 
 ## 7. Never do, and review checks
 
+Run `sh scripts/check-mp4.sh out/hero.mp4 --loop` (a loop has no end hold).
 Phone crop: compute the 390×844 cover crop (`ffmpeg -i out/hero.mp4 -vf "crop=ih*390/844:ih,scale=390:-2" -frames:v 1 mobile.png` on the busiest frame) and look at it; burned-in text cut by the crop or a lost subject is a P1.
 Headline over the loop: a headless browser screenshot of a looping `<video>` hangs, so mock the page in Remotion: a `HeroPreview` composition renders `<HeroLoop />` plus the h1 and subline as absolutely positioned divs at their CSS sizes; `npx remotion still HeroPreview out/page-mock.png --frame=<busiest>`. Measure the brightest pixel in the headline zone over every frame: `ffmpeg -i out/master.mp4 -vf "crop=<w>:<h>:<x>:<y>,signalstats,metadata=print:key=lavfi.signalstats.YMAX" -f null - 2>&1 | grep -o 'YMAX=[0-9]*' | sort -t= -k2 -n | tail -1` (Y ≤ 70 in limited range keeps a near-white headline above 9:1).
 Tail/head strip: `ffmpeg -i out/master.mp4 -vf "select='gte(n\,N-6)',tile=6x1" -frames:v 1 tail.png`, the same with `lt(n\,6)` for head.png, then `ffmpeg -i tail.png -i head.png -filter_complex vstack seam-strip.png`.

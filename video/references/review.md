@@ -80,7 +80,8 @@ python scripts/beats.py cuts-from-storyboard public/music.wav     # each cut aga
 - [ ] Each VO take measured: speech starts ~1 s into its scene and ends ≥ 0.5 s before it closes; words per second of speech between 2.1 and 2.9; a bad line is rewritten and regenerated, never sped up (higgsfield `measure_narration_takes.py`).
 - [ ] VO transcribed (whisper) and diffed against the script; drop words Whisper invents over final silence ("Thank you."); VO not buried under music: render the `vo` and `music` stems and run `sh scripts/duck-check.sh out/vo.wav out/music.wav` (speech ≥ 10 dB above the music; 12 for an L2 line a learner must hear).
 - [ ] A/V sync within ±1 frame on hits; cuts on the beats or bars (`beats.py cuts-from-storyboard` lists each cut's offset in frames; on calm beds with an unreliable BPM, judge by phrase); the track's audible end on the end card (`beats.py fit`).
-- [ ] End card holds ≥ 2 s with CTA and URL.
+- [ ] End card holds ≥ 2 s, completely still, with CTA and URL legible at 360 px (`check-mp4.sh` prints the final hold).
+- [ ] Every credit a licence requires (CC BY music) is on the end card or in the post text that ships with the video, written out.
 - [ ] Captions present on VO, synced, readable.
 - [ ] Emotional arc: energy (motion, loudness, cut rate) rises to a peak near the turn or reveal and resolves at the end. Measured on the music, not the mix (VO and room tone flatten the mix): render the music stem (`--codec=wav --props='{"music":"music.wav","stems":"music"}'`) and `arc-check.sh` must pass, the turn window (printed by `check-storyboard.ts`) ≥ 4 dB above the mean of the first 40 %. `check-mp4.sh` still prints the mix level per tenth for the overall shape.
 - [ ] Pacing: shots in the run-up (70–85 %) shorter on average than in the build (20–60 %) (`check-storyboard.ts` warns; Cutting, DeLong & Nothelfer 2010).
@@ -98,7 +99,7 @@ python scripts/beats.py cuts-from-storyboard public/music.wav     # each cut aga
 - [ ] Music cleared for the platform: YouTube Audio Library for a monetized channel (CC BY tracks get third-party Content ID claims); Meta Sound Collection or a commercially licensed track for business Reels; TikTok Commercial Music Library for business TikTok.
 - [ ] Original, not reused: no other app's watermark, no reposted clips without commentary or a test of our own; a series varies its structure and adds analysis each episode (YouTube "inauthentic content").
 - [ ] Title and thumbnail promise only what the video shows; no keyword lists in the description; no QR code in TikTok videos.
-- [ ] 9:16 text in y 360–1420 and clear of the right 120 px (`edge-check.sh` on a portrait render fails it; a known breach is never self-graded below P1); for a post boosted as a Meta ad, key text above y 1250.
+- [ ] 9:16 text in y 360–1420 and clear of the right 120 px (`edge-check.sh` on a portrait render fails it; a known breach is never self-graded below P1; a storyboard or brief that claims text is in the safe zone quotes the passing edge-check on the final render, or the claim is removed); for a post boosted as a Meta ad, key text above y 1250.
 - [ ] LinkedIn: native upload with burned-in captions.
 
 ## Credits
