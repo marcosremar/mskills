@@ -11,6 +11,8 @@ type Common = {
   seam?: Seam;
   vo?: string;
   caption?: string;
+  text?: string;
+  shot?: "wide" | "medium" | "close" | "insert";
   voAt?: number;
   music?: number;
   room?: number;

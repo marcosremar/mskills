@@ -22,7 +22,7 @@ scenes.forEach((s, i) => {
   if (s.vo && w / speech > MAX_WPS) problems.push(`${s.id}: ${w} words in ${s.seconds}s, over ${MAX_WPS} words/s; cut words or lengthen`);
   if (s.vo && /\d/.test(s.vo)) problems.push(`${s.id}: digits in VO; write numbers as words`);
   if (i === 0 && s.vo && words(s.vo.split(/[.!?]/)[0]) > 8) problems.push(`${s.id}: first sentence over 8 words`);
-  if (frames(s) > 4 * FPS && !s.vo && s.kind !== "end") problems.push(`${s.id}: over 4 s with no VO; check something new happens`);
+  if (frames(s) > 4 * FPS && !s.vo && !s.text && !s.caption && s.kind !== "end") problems.push(`${s.id}: over 4 s with no VO or on-screen text; check something new happens`);
 });
 const end = scenes[scenes.length - 1];
 if (!end || end.kind !== "end" || end.seconds < 2.5) problems.push("end card missing or under 2.5 s");
@@ -33,7 +33,10 @@ const commonest = Math.max(0, ...[...new Set(seams)].map((k) => seams.filter((s)
 if (seams.length >= 5 && commonest / seams.length > 0.6) problems.push(`${commonest} of ${seams.length} seams are the same kind; mix hard cuts on the beat with one or two moves that mean something`);
 if (lateral.size > 1) problems.push(`seams change direction (${[...lateral].join(", ")}); keep one main direction, save others for meaning`);
 for (let i = 2; i < scenes.length; i++)
-  if (scenes[i].kind === scenes[i - 1].kind && scenes[i].kind === scenes[i - 2].kind) problems.push(`${scenes[i].id}: three ${scenes[i].kind} scenes in a row`);
+  {
+    const size = (s: (typeof scenes)[number]) => s.shot ?? s.kind;
+    if (size(scenes[i]) === size(scenes[i - 1]) && size(scenes[i]) === size(scenes[i - 2])) problems.push(`${scenes[i].id}: three ${size(scenes[i])} shots in a row; vary the shot size`);
+  }
 
 const meanShot = (from: number, to: number) => {
   const lengths = scenes.map((_, i) => ends[i] - cuts[i]).filter((_, i) => (cuts[i] + ends[i]) / 2 >= from * total && (cuts[i] + ends[i]) / 2 < to * total);

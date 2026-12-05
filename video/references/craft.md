@@ -143,7 +143,7 @@ Coherence (cut what does not carry the message) · signalling (highlight the one
 - After a crescendo, drop to near silence for the lockup with one small sound (Apple "Don't Blink").
 - VO direction: "a colleague explaining over coffee", 140–160 wpm, warm, smile on the key line, no upward sell on the brand name.
 - Ducking (sidechain): `ffmpeg -i vo.wav -i music.wav -filter_complex "[0]asplit[v][sc];[1][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[m];[v][m]amix=inputs=2:normalize=0[out]" -map "[out]" mix.wav`
-- Loudness: −14 LUFS integrated, −1 dBTP for web and social (Spotify publishes it; YouTube turns loud audio down to ~−14); −16 for Apple/podcast style. EBU R128 (−23) is broadcast only. Two-pass loudnorm:
+- Loudness: −14 LUFS integrated, true peak ≤ −1 dBTP in the delivered file (`scripts/master.sh` aims at −2 because AAC adds ~0.5 dB) for web and social (Spotify publishes it; YouTube turns loud audio down to ~−14); −16 for Apple/podcast style. EBU R128 (−23) is broadcast only. Two-pass loudnorm:
   1. `ffmpeg -i mix.wav -af loudnorm=I=-14:TP=-1:LRA=11:print_format=json -f null -`
   2. `ffmpeg -i mix.wav -af loudnorm=I=-14:TP=-1:LRA=11:measured_I=…:measured_TP=…:measured_LRA=…:measured_thresh=…:offset=…:linear=true -ar 48000 final.wav`
   3. `ffmpeg -i video.mp4 -i final.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k out.mp4`
