@@ -206,7 +206,7 @@ export const ScreenScene = ({ headline, image, label }: { headline: string; imag
   );
 };
 
-export const EndScene = ({ cta, url }: { cta: string; url: string }) => {
+export const EndScene = ({ cta, url, fine }: { cta: string; url: string; fine?: string[] }) => {
   const u = useUnit();
   const logo = useProgress(0, dur.long);
   return (
@@ -218,6 +218,13 @@ export const EndScene = ({ cta, url }: { cta: string; url: string }) => {
       <Rise delay={22}>
         <div style={{ fontFamily: mono, fontSize: 48 * u, color: c.phos, marginTop: 24 * u }}>{url}</div>
       </Rise>
+      {fine?.length ? (
+        <Rise delay={30}>
+          <div style={{ fontSize: 28 * u, color: c.ink2, marginTop: 36 * u, textAlign: "center", lineHeight: 1.4 }}>
+            {fine.map((line) => <div key={line}>{line}</div>)}
+          </div>
+        </Rise>
+      ) : null}
     </Frame>
   );
 };

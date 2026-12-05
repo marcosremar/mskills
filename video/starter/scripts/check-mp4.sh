@@ -5,9 +5,9 @@ echo "== stream"
 ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,color_space -of compact "$f"
 echo "== black / frozen (the end hold is expected)"
 ffmpeg -nostats -i "$f" -vf "blackdetect=d=0.3,freezedetect=n=0.003:d=2" -an -f null - 2>&1 | grep -E "black_start|freeze_start|freeze_duration" || echo "none"
-echo "== frozen picture over 1.5 s outside the last 3 s"
+echo "== frozen picture over 1.5 s (the final hold excluded)"
 dur_v=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
-ffmpeg -nostats -i "$f" -vf "freezedetect=n=0.003:d=1.5" -an -f null - 2>&1 | awk -v d="$dur_v" '/freeze_start/{s=$NF} /freeze_duration/{if (s < d - 3) {n++; printf "  frozen %.2f s at %.2f s\n", $NF, s}} END{if (n) {printf "FAIL %d frozen stretches; each shot needs something that moves or changes\n", n} else print "ok"}'
+ffmpeg -nostats -i "$f" -vf "freezedetect=n=0.003:d=1.5" -an -f null - 2>&1 | awk -v d="$dur_v" '/freeze_start/{s=$NF} /freeze_duration/{if (s + $NF < d - 0.1) {n++; printf "  frozen %.2f s at %.2f s\n", $NF, s}} END{if (n) {printf "FAIL %d frozen stretches; each shot needs something that moves or changes\n", n} else print "ok"}'
 echo "== end hold (>= 2 s completely still; skipped with --loop)"
 [ "${2:-}" = "--loop" ] && echo "loop: no end hold" || ffmpeg -nostats -i "$f" -vf "freezedetect=n=0.001:d=0.5" -an -f null - 2>&1 | awk -v d="$dur_v" '/freeze_start/{s=$NF; e=d} /freeze_end/{e=$NF} END{h=(s && e >= d - 0.1) ? d - s : 0; printf "  final hold %.2f s\n", h; if (h < 2) print "FAIL the end hold is under 2 s"; else print "ok"}'
 echo "== hook: something moves in every second of the first 2 s"

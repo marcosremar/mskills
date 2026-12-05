@@ -20,7 +20,7 @@ for f in "$@"; do
   gaps=$(printf '%s\n' "$log" | awk -v l="${lead:-0}" -v s="${tail_start:-$total}" '/silence_start/{a=$5} /silence_end/{if (a > l + 0.05 && $5 < s - 0.05 && $5 - a > 0.7) printf " %.1fs@%.1f", $5 - a, a}')
   [ -n "$gaps" ] && echo "WARN $f pause over 0.7 s inside the take:$gaps (split the sentence into its own file or rewrite)"
   txt="${f%.wav}.txt"; wps=""
-  [ -f "$txt" ] && wps=$(awk -v s="$speech" '{n+=NF} END{if (s>0) printf "\t%.2f words/s", n/s}' "$txt")
+  [ -f "$txt" ] && wps=$(awk -v s="$speech" '{n+=NF} END{if (s>0 && n>=8) printf "\t%.2f words/s", n/s; else if (s>0) printf "\t%d words: too short to judge words/s, listen instead", n}' "$txt")
   printf '%s\tfile %.2fs\tspeech %ss\tlead %ss%s\n' "$f" "$total" "$speech" "${lead:-0}" "$wps"
 done
 echo "words/s = words in the line / speech; over 2.9 rushed, under 2.1 slow: rewrite the line, never speed up the audio"

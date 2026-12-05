@@ -1,4 +1,4 @@
-import { DEFAULT_MUSIC, DEFAULT_ROOM, frames, sceneStarts, totalFrames, TRANSITION_FRAMES, type Scene } from "./storyboard";
+import { DEFAULT_MUSIC, DEFAULT_ROOM, FPS, frames, sceneStarts, totalFrames, TRANSITION_FRAMES, VO_DELAY, voSeconds, type Scene } from "./storyboard";
 
 const RAMP_IN = 8;
 const SWELL_LEAD = 45;
@@ -34,7 +34,24 @@ const swellAt = (scenes: Scene[], frame: number) => {
   return from + (to - from) * ((frame - start) / (end - start)) ** 1.5;
 };
 
+const DUCK = 0.25;
+const DUCK_RAMP = 6;
+
+const duckAt = (scenes: Scene[], frame: number) => {
+  const starts = sceneStarts(scenes);
+  let gain = 1;
+  scenes.forEach((s, i) => {
+    const seconds = voSeconds[s.id];
+    if (!seconds) return;
+    const a = starts[i] + (s.voAt ?? VO_DELAY);
+    const b = a + seconds * FPS;
+    const inside = Math.min(1, Math.max(0, (frame - a + DUCK_RAMP) / DUCK_RAMP), Math.max(0, (b + DUCK_RAMP - frame) / DUCK_RAMP));
+    gain = Math.min(gain, 1 - (1 - DUCK) * inside);
+  });
+  return gain;
+};
+
 export const musicAt = (scenes: Scene[], frame: number) =>
-  swellAt(scenes, frame) ?? levelAt(scenes, frame, (s) => s.music ?? DEFAULT_MUSIC);
+  (swellAt(scenes, frame) ?? levelAt(scenes, frame, (s) => s.music ?? DEFAULT_MUSIC)) * duckAt(scenes, frame);
 
 export const roomAt = (scenes: Scene[], frame: number) => levelAt(scenes, frame, (s) => s.room ?? DEFAULT_ROOM);

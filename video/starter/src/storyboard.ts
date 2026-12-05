@@ -27,7 +27,7 @@ export type Scene = Common &
     | { kind: "point"; headline: string; keywords: string[] }
     | { kind: "screen"; headline: string; image: string; label?: string }
     | { kind: "plate"; image: string; move: Move; grade?: Grade; overlay?: string }
-    | { kind: "end"; cta: string; url: string }
+    | { kind: "end"; cta: string; url: string; fine?: string[] }
   );
 
 export type VideoProps = {

@@ -2,7 +2,7 @@ import sys, pathlib, soundfile as sf, numpy as np
 from kokoro import KPipeline
 
 # usage: python scripts/tts.py vo.tsv [voice] [speed]   vo.tsv lines: <scene id>\t<text sent to the voice>
-src, voice, speed = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "af_heart"), float(sys.argv[3]) if len(sys.argv) > 3 else 0.9
+src, voice, speed = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "af_heart"), float(sys.argv[3]) if len(sys.argv) > 3 else 0.95
 pipe = KPipeline(lang_code=voice[0])
 out = pathlib.Path("public/vo"); out.mkdir(parents=True, exist_ok=True)
 for line in pathlib.Path(src).read_text().splitlines():
