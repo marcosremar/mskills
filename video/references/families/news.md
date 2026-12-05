@@ -141,4 +141,12 @@ Turnaround target [practice]: sources and claims table 1–2 h → script 1 h �
 
 ## Where the own test runs
 
-The hands-on model test runs in the cloud, never on the user's machine: the vendor's free web demo, a Hugging Face Space, or a free hosted model, with the URL, the exact prompt, the output and the wall-clock time measured from our side. No local llama.cpp, mlx or ollama runs and no source builds: a 15B model on a 16 GB laptop leaves it unusable.
+The hands-on model test runs in the cloud, never on the user's machine: the vendor's free web demo, a Hugging Face Space, a free hosted model, or a Claude Code cloud session. Record the URL, the exact prompt, the output and the wall-clock time measured from our side. No local llama.cpp, mlx or ollama runs and no source builds: a 15B model on a 16 GB laptop leaves it unusable.
+
+**Open weights on a cloud CPU (tested 05/12/2026, Qwen3.5-9B Q4_K_M).**
+- Launch a one-time cloud scheduled task (`/schedule`, environment `claude-code-default`) on the skills repo. Its prompt writes everything to `bench/<model>/` on a branch `bench/<model>`, pushes it, and opens no PR. The video project then reads the files with `git show origin/bench/<model>:…`. A local subagent with remote isolation can fail in a repo whose `.git` is unusual; the scheduled task does not.
+- The sandbox has 4 vCPU (Xeon, AVX-512) and 15 GB of RAM, with no GPU. A 9B model at Q4 fits, using 10.2 GiB peak RSS; anything past about 12B at Q4 does not.
+- GitHub release downloads return 403 there, so llama.cpp is built from source in the sandbox, which takes about 4 min. That build is fine: it runs in the cloud, not on the user's machine.
+- Speed is about 4 tok/s for generation and 22–32 tok/s for the prompt. With thinking on, which is the default for Qwen3.5, a one-line translation took 28 min, 6,453 thinking tokens for a 57-token answer. Cap each prompt (`-n 4096`) or also run it with thinking off, and give the run about 1 h. The wait itself can be the story; show it as a time-lapse with the real clock on screen.
+- Measure TTFT through `llama-server` streaming (`llama-cli` does not print it), and peak RSS from `wait4` rusage when `/usr/bin/time` is missing.
+- The official `Qwen/<model>-GGUF` repo may not exist; take unsloth or bartowski and name the repo on screen. If the model card has no release date, say none.

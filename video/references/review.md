@@ -30,6 +30,7 @@ Scene counters ("01 / 06") · viewfinder or HUD frames · fade-on-gradient slide
 - [ ] Read aloud, it fits the word budget (2.3 words/s minus pauses).
 - [ ] Every claim is true today, with its condition; no hype words (FTC 2023).
 - [ ] The film can be told without the brand name.
+- [ ] The sentence to repeat survives the film's own evidence: a ✗ mark, a bug or a weak answer shown on screen contradicts "every answer right" (say "it got there every time" instead).
 - [ ] `npx tsx scripts/check-storyboard.ts` passes (word rate, digits, opening sentence, end card, seam direction, scene variety).
 
 ## Stills (sample at every cut and every ~0.5 s)
@@ -55,6 +56,10 @@ Make three sheets (HyperFrames `references/review.md`): each scene's start and m
 - [ ] The payoff's visual (a glow, a colour, a state) appears for the first time at the turn, never earlier in the film.
 - [ ] The reaction at the turn is visible in the 360 px sheet and, if sound carries it, audible above the music; a reaction you cannot see or hear on a phone is a P0.
 - [ ] The change is shown, not captioned: with captions hidden, the payoff frame alone shows that something is different (`payoff` in the storyboard).
+- [ ] A label band or caption never covers the product UI it labels (a button, the result); the product shot fills ≥ 70 % of the frame height.
+- [ ] A full web page whose text cannot be read at 1080 holds ≤ 5 s, then pushes in until the sentence that matters reads at ≥ 32 px.
+- [ ] A card is on screen with its first line already set at its first frame: never ~0.5 s of empty card or empty wallpaper after a cut; no transition that shrinks the frame inside a black border.
+- [ ] After the turn line ends, a static card holds at most one beat of VO silence before the next cut or a hit on the music.
 - [ ] First 3–5 s: a hook, ≥ 2 shots, brand by 5 s, makes sense muted (Google ABCD).
 - [ ] Every reveal is judged on its landing frame: count-ups at their exact final value, titles fully set (layer `layer-motion-graphics`).
 - [ ] The world keeps moving under still text; nothing fully frozen except the end hold (≥ 2 s, completely still).
@@ -93,7 +98,7 @@ python scripts/beats.py cuts-from-storyboard public/music.wav     # each cut aga
 - [ ] No digital silence (below −60 dBFS) anywhere except the very end: silence plays as a dropout; a quiet beat keeps room tone.
 - [ ] No dip to black at the cuts (`check-mp4.sh` flags frames whose luma falls under 40 % of their neighbours).
 - [ ] No clipped text in any format: `edge-check.sh` on every render; open each flagged frame. A flag on a seam frame (blurred, mid-move) is the seam carrying the text out, not a clip; a flag on a settled frame is a P0. OCR misses stylized and tiny text, so a pass is not proof: the 360 px sheet still gets looked at.
-- [ ] Brand terms said right: Whisper the VO and compare each term's spoken form; `sh scripts/say-check.sh <term> <form1> … <form4>` synthesizes each spelling and prints what Whisper heard; keep the one heard as the intended words. Whisper cannot spell an unknown brand ("ucast.me" may come back as "UCast, me" or "Ucasme"), so this checks the sound, not the spelling.
+- [ ] Brand terms said right: Whisper the VO and compare each term's spoken form; `sh scripts/say-check.sh <term> <form1> … <form4>` synthesizes each spelling and prints what Whisper heard; keep the one heard as the intended words. Whisper cannot spell an unknown brand ("ucast.me" may come back as "UCast, me" or "Ucasme"), so this checks the sound, not the spelling. A name Kokoro mispronounces gets respelled for the TTS only ("Qwen" → "Kwen", or "Chwen"), captions keep the real spelling, and the take is kept only when Whisper hears the intended name (Whisper heard "Kwen" at speed 1.15 as "QN").
 
 ## Platform (before publishing; details in `youtube.md` and `social.md`)
 
