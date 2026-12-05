@@ -1,0 +1,55 @@
+# Kickoff: questions before anything is made
+
+Ask before the brief, in two rounds, with the AskUserQuestion tool when the harness has it (multiple choice, the recommended option first with "(Recommended)"), otherwise as a numbered list with lettered options. At most 4 questions per round; skip any question the user already answered or the brand file answers, and say what you assumed. Record the answers at the top of `brief.md`.
+
+## Round 1: always
+
+1. **Family.** What is the video for?
+   - Brand: who we are, a manifesto (60–120 s)
+   - Product: explain, launch or demo one product or feature (30–90 s)
+   - News: an AI or tech news explainer for YouTube (3–12 min)
+   - Short social: a Reel, TikTok, Short or LinkedIn clip (15–60 s, 9:16)
+   - Loop: a site hero or opener, no voice (6–15 s)
+2. **Audience and the one sentence.** Who watches, and what should they repeat afterwards? (Free text; offer two drafts from the brand file.)
+3. **Language(s).** One version, or one script per language (pt, fr, en)? Each language is its own script, not a translation (`story.md`).
+4. **Pictures.** What do we have?
+   - Rebuilt UI and type only, in code (fastest, no images needed) (Recommended for product, loop, news)
+   - Existing images or a video to rebuild from (`plates.md`)
+   - New illustrations generated in the cloud (cost per image, `plates.md` § 6)
+   - Screen recordings of the real app (the user records, or gives access)
+
+## Round 2: per family
+
+### Brand (`families/brand.md`)
+1. **Structure.** Manifesto: a list of concrete moments, then the turn (Recommended for a mission) · One person's day: each product is a moment in her week (Recommended for several products) · Told through the product: no VO, the story in typed text or the UI.
+2. **Voice.** A narrator · Only on-screen text and music · The people in the film speak.
+3. **Tone.** Warm and quiet · Bold and confident · Playful.
+4. **Length.** 60 s · 90 s · 120 s.
+
+### Product (`families/product.md`)
+1. **Type.** Explainer: a problem, then the solution (Recommended for an unknown product) · Launch: a reveal with energy · Feature demo: one feature, one moment · Tutorial: numbered steps.
+2. **Which product and which single feature?** List the apps from the brand file; one feature per film.
+3. **How the product is shown.** Rebuilt UI in code (Recommended: sharp, editable) · A screen recording with zooms · Device mockups · Illustration with UI overlays.
+4. **Narration.** None, on-screen text only (as six of seven measured launch films do) · A narrator · Our own voice.
+
+### News (`families/news.md`)
+1. **Format.** "X in 100 seconds" (Recommended to start a series) · A single-story explainer (3–5 min) · A roundup of the week (8–12 min) · A paper explainer.
+2. **Story and sources.** Which release, paper or event? Primary sources (model card, paper, official post) are required before the script.
+3. **Voice.** Our own voice (Recommended: trust; no AI disclosure question) · An AI narrator (label rules in `youtube.md`).
+4. **Series.** A one-off · The first episode of a series (build the reusable components first).
+
+### Short social (`families/short.md`)
+1. **Format.** A product clip · A tip or how-to · A mini-lesson or quiz (Recommended for language learners) · A cut-down of an existing film.
+2. **Platform first.** Reels · TikTok · YouTube Shorts · LinkedIn. The others get variants from the same master.
+3. **Face.** A person on camera (the user records) · No face: UI, type and illustration.
+4. **Length.** 15 s · 30 s (Recommended) · 60 s.
+
+### Loop (`families/loop.md`)
+1. **Where.** A site hero behind a headline (Recommended) · A video opener or sting · A social background.
+2. **Motion idea.** Subtitles in several languages drifting (Recommended for ucast.me) · An abstract brand gradient · Rebuilt UI moving · A logo build.
+3. **Text.** The headline in HTML over the video (Recommended: accessible, editable) · Text burned into the video.
+4. **Length.** 6 s · 8 s (Recommended) · 15 s.
+
+## After the answers
+
+Write `brief.md` with the answers and every assumption, then go to the pipeline's step 1 gate. If an answer changes the family, run its Round 2 again.
