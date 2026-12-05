@@ -46,6 +46,7 @@ Make three sheets (HyperFrames `references/review.md`): each scene's start and m
 - [ ] One focal point per frame; ≥ 40 % negative space; one accent colour; ≤ 2 typefaces.
 - [ ] Brand: exact name spelling, colours, fonts, logo clear space, URL right.
 - [ ] No two text layers overlap in any frame, especially during a morph or a layout change (read the scene-boundary strips).
+- [ ] Every on-screen line that carries a story beat is readable in the audience's language (an English cut glosses a Portuguese or Spanish line that drives the action).
 - [ ] Glosses and translations are right in context, chunk by chunk, not word by word ("tô falando sério" = "je parle sérieusement", never "tô = je suis"); a native check still open is a P1.
 - [ ] Spelling in every language on screen (read every text frame; OCR if available).
 - [ ] No generated-image artifacts (hands, garbled text, warping, faces drifting between shots).

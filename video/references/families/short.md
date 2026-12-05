@@ -80,6 +80,8 @@ What the table says: every clip speaks and shows text within 1 s (Notion's type-
 
 Step 0, when the master was not built on the starter's storyboard: port the shots you keep into a new board (`export const short` in `src/storyboard.ts`, plate, focus, VO file, music level each), then cut from that board.
 
+Re-hook picture: a hook that previews a later moment uses a different framing from that moment (wider, letterboxed, another angle), or the build-up to the turn plays like a rewind. Check frame 0 against the first frame of every later shot: `ffmpeg -i out/final.mp4 -i out/shot.png -lavfi "[0:v]trim=end_frame=1[a];[a][1:v]ssim" -f null -`; SSIM ≥ 0.6 flags a repeat.
+
 Ending on the last shot instead of an end card: mark it `endHold: true`, land the name on it, and freeze grain and drift for the last 2 s so the hold is completely still.
 
 1. **Master once, at 16:9 or 9:16, with the cuts in mind:** each story beat a self-contained shot of 3–8 s, the VO one file per scene, captions from the script (SKILL.md § Video families).
