@@ -47,6 +47,8 @@ Make three sheets (HyperFrames `references/review.md`): each scene's start and m
 - [ ] Brand: exact name spelling, colours, fonts, logo clear space, URL right.
 - [ ] Spelling in every language on screen (read every text frame; OCR if available).
 - [ ] No generated-image artifacts (hands, garbled text, warping, faces drifting between shots).
+- [ ] Settled frames: once a camera move lands, no UI element, word or face is cut by the frame edge. Run `sh scripts/edge-check.sh` on the animatic too, not only the final; an unjudged FAIL blocks delivery. Write the landing framing of each move in the storyboard (what is fully in frame).
+- [ ] The change is shown, not captioned: with captions hidden, the payoff frame alone shows that something is different (`payoff` in the storyboard).
 - [ ] First 3–5 s: a hook, ≥ 2 shots, brand by 5 s, makes sense muted (Google ABCD).
 - [ ] Every reveal is judged on its landing frame: count-ups at their exact final value, titles fully set (layer `layer-motion-graphics`).
 - [ ] The world keeps moving under still text; nothing fully frozen except the end hold (≥ 2 s, completely still).

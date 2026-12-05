@@ -48,7 +48,10 @@ if (build !== null && runUp !== null && runUp >= build)
   warnings.push(`run-up (70-85 %) mean shot ${runUp.toFixed(1)} s is not shorter than the build (20-60 %) ${build.toFixed(1)} s; shorten shots toward the turn (Cutting et al. 2010)`);
 if (build === null || runUp === null) warnings.push("pacing not checked: no shot is centred in the build (20-60 %) or the run-up (70-85 %)");
 
+const enters = scenes.filter((s) => s.kind !== "end").map((s) => s.enter ?? "enter");
+if (enters.length >= 4 && enters.filter((e) => e === "enter").length / enters.length > 0.5) problems.push(`${enters.filter((e) => e === "enter").length} of ${enters.length} scenes bring their text in the same way; set enter: append, swap or hold where the line continues across the cut`);
 const turn = scenes.findIndex((s) => s.turn);
+if (turn >= 0 && !scenes[turn].payoff) problems.push(`${scenes[turn].id}: the turn has no payoff; write the visible action that shows the change (a face, a hand, a behaviour that is different), not a caption`);
 if (turn < 0) warnings.push("no scene has turn: true; the music swell and the arc check need one");
 else {
   const share = cuts[turn] / total;

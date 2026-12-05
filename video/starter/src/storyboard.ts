@@ -13,6 +13,8 @@ type Common = {
   caption?: string;
   text?: string;
   shot?: "wide" | "medium" | "close" | "insert";
+  enter?: "enter" | "append" | "swap" | "hold";
+  payoff?: string;
   voAt?: number;
   music?: number;
   room?: number;
@@ -91,6 +93,7 @@ export const demo: VideoProps = {
       headline: "Subtitles on the big screen and on every phone",
       image: "screen.png",
       label: "ucast.me Live",
+      enter: "swap",
       vo: "The translated subtitle, on the big screen and on every phone.",
     },
     {
@@ -101,6 +104,8 @@ export const demo: VideoProps = {
       image: "plates/demo.jpg",
       grade: "warm",
       turn: true,
+      enter: "hold",
+      payoff: "the room heads lift to the screen as the subtitle types on",
       music: 0.8,
       room: 0.3,
       overlay: "subtitle",

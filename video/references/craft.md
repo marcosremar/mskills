@@ -96,7 +96,7 @@ Principles: Thomas, F. & Johnston, O. (1981). *The Illusion of Life*. Abbeville.
 - Kinetic type: by word, not by letter (except one headline); emphasise with weight or colour, not a new animation type.
 - Hold landed text ≥ 1 s + 0.3 s per word, at least 30–45 frames [practice].
 - "PowerPoint motion" = everything enters at once with the same fade, linear, no overlap, no camera. Fix with the tokens above.
-- Write the motion language once (2–3 curves, 3 durations, 1 stagger, 1 spring, 1 entrance direction) and reuse it in every scene. The starter's `motion.ts` holds it.
+- Write the motion language once (2–3 curves, 3 durations, 1 stagger, 1 spring, 1 entrance direction) and reuse the curves and durations in every scene; the text's behaviour still varies by beat (`enter` a new idea, `append` to the line on screen, `swap` one word, `hold` across the cut), so the same rise never repeats on every cut. The starter's `motion.ts` holds it.
 
 ## Visual design
 
