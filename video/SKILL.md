@@ -28,9 +28,25 @@ Not for editing filmed footage alone (see `references/tools.md`, video-use), nor
 | `references/review.md` | before showing any render, and at each gate |
 | `references/tools.md` | narration, music, captions, generated assets, other skills |
 | `references/plates.md` | rebuilding or improving a film from an existing video, deck or stills; generating missing plates; 9:16 reframes |
+| `references/youtube.md` | a YouTube video: AI-news or explainer anatomy, what gets a channel demonetized or removed, thumbnail, title, upload checklist |
+| `references/social.md` | Reels, TikTok, LinkedIn, Shorts: specs, safe zones, what cuts reach, hooks, AI labels, music |
 | `references/reviewer.md` | launching or resuming the independent reviewer agent (exact prompt, method, scorecards) |
 | `starter/` | a tested Remotion kit: brand and motion tokens, 5 scene kinds (title, point, screen, plate, end), velocity-matched seams, camera rig, per-scene VO with timed captions, music and room automation with a swell into the turn, stems, 3 formats, and the check scripts below |
 | `starter/scripts/` | `check-storyboard.ts` (plan, pacing, turn window), `beats.py` (fit the track, cuts on beats), `vo-check.sh` (takes, `vo.json`), `say-check.sh` (brand pronunciation), `check-mp4.sh`, `arc-check.sh` (arc on the music stem), `edge-check.sh` (OCR for clipped text), `master.sh` (loudness) |
+
+## Video families
+
+Pick the family first; it sets the structure, length and the platform rules to read.
+
+| Family | Types | Length | Where | Read |
+|---|---|---|---|---|
+| Brand | institutional (who we are), manifesto, brand film | 60–120 s | site, YouTube, LinkedIn | `story.md` § Structures |
+| Product | product explainer, launch, feature demo, tutorial | 30–90 s | site, YouTube, launch pages | `story.md`, `plates.md` |
+| News and content | AI news, analysis, "X in 100 seconds", ranking | 3–12 min | YouTube | `youtube.md` |
+| Short social | product clip, tip, news snippet, cut-down, series episode | 15–60 s, 9:16 | Reels, TikTok, Shorts, LinkedIn | `social.md` |
+| Loop | site hero, opener | 6–15 s, no VO | site, landing page | `craft.md` |
+
+One master film yields its cut-downs: render the 16:9 master, then the 9:16 and 1:1 variants and the short social cuts from the same storyboard.
 
 ## Pipeline: one-way gates
 
