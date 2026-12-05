@@ -16,7 +16,10 @@ Audience · the one sentence the viewer repeats · protagonist and the change in
 ## Idea
 
 - Write the brand truth in one plain sentence first ("Think different" came from pushing back on "Think IBM"; Wikipedia, *Think different*).
-- Give 2–3 ideas, one line each, recommend one. An idea is a metaphor or a situation, not a feature list. "Elevation, not solution" (Giant Ant).
+- Give 3 ideas, one line each. An idea is one device carried through the whole film plus one signature moment, not a feature list. "Elevation, not solution" (Giant Ant).
+- Score each 1–5: says the promise · the real product or the real person is the hero · memorable · buildable now · not a repeat of the last video. Recommend the winner and keep the two losers in one line each (mort1d `references/direction.md`).
+- Try the forms, not only the stories: one continuous take, an object that becomes the next world, an endless zoom, a split screen that collapses to one, one frame that rebuilds itself. "A pitch where all three are plain cuts has not tried the forms" (HyperFrames `references/story.md` §2).
+- Find 1–3 reference films. Take their grammar (shot sizes, pacing, seams, camera), never their content, and mark what you measured apart from what you guessed. To break one down: `ffmpeg -i ref.mp4 -vf "select='gt(scene,0.3)',showinfo" -vsync vfr ref-%03d.png` for the cuts, then per shot write subject, subject motion, setting, framing, camera (OpenMontage `video-reference-analyst.md`).
 - Make the user the hero and the brand the guide. Miller, D. (2017). *Building a StoryBrand*. HarperCollins.
 
 ## Structures
@@ -28,6 +31,7 @@ Audience · the one sentence the viewer repeats · protagonist and the change in
 | Any beat | And …, but …, therefore … | Olson, R. (2015). *Houston, We Have a Narrative*. U. Chicago Press |
 | Narrative piece | Once upon a time… every day… until one day… because of that… until finally… ever since | Kenn Adams (2007), Story Spine |
 | Manifesto 30–60 s | Anaphora list of concrete moments → the turn at 65–75 % → line that reframes the brand → name on screen, not spoken | "Here's to the crazy ones" (Siltanen/TBWA 1997); Nike "Dream Crazy" (W+K 2018) |
+| AI product 30–90 s | User intent → the system working → what it can do → execution → output → proof → logo; one chain the viewer follows from request to result | minimax `brand-promo-video-generator` |
 | Launch / feature 30–60 s | Typed request or question → the real app → UI builds itself → one claim in two lines → logo and URL held still | Figma Config, Vercel, Notion clips (see craft.md) [practice] |
 
 ## Opening
@@ -50,7 +54,10 @@ Audience · the one sentence the viewer repeats · protagonist and the change in
 6. Read aloud and time it. Cut every word you trip on.
 7. Name the key term once before the demo uses it (pre-training; Mayer 2020).
 8. Conversational "you/we" (personalization; Mayer, R. E. 2020. *Multimedia Learning*, 3rd ed. CUP. DOI 10.1017/9781316941355).
-9. One script per language, not a translation. French and Spanish run 15–25 % longer [practice]; re-time the cuts.
+9. Script lint (fails the script before any voice is paid for; higgsfield `validate_motion_script.py`): at most 2 sentences per VO line; numbers written as words; no filler ("in today's world", "imagine a world"); no word repeated within 6 words; the cold open's first sentence ≤ 8 words; each line tagged hook / build / turn / payoff with the turn before the payoff.
+10. Every brand or technical term has a display form and a spoken form (`ucast.me` → how it is said), from the brand lexicon. An unknown term is asked about, never guessed (HyperFrames `changelog-video/references/script-voice.md`).
+11. Voice direction plan, in `script.md`: one intent for the whole read, how energy moves across the film, and per scene the pace, the emphasis words, the pause before and after in seconds, and the exact text sent to the voice. Generate the most sensitive line first and approve it before the rest (OpenMontage `voice-performance-director.md`).
+12. One script per language, not a translation. French and Spanish run 15–25 % longer [practice]; re-time the cuts.
 
 ## Claims about AI
 

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+for f in "$@"; do
+  total=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+  log=$(ffmpeg -nostats -i "$f" -af silencedetect=n=-40dB:d=0.25 -f null - 2>&1)
+  lead=$(printf '%s\n' "$log" | awk '/silence_start: 0($|\.0)/{f=1} f&&/silence_end/{print $5; exit}')
+  tail_start=$(printf '%s\n' "$log" | awk -v t="$total" '/silence_start/{s=$5} /silence_end/{e=$5} END{if (s>e || e>=t-0.05) print s}')
+  speech=$(awk -v t="$total" -v l="${lead:-0}" -v s="${tail_start:-$total}" 'BEGIN{printf "%.2f", s-l}')
+  printf '%s\tfile %.2fs\tspeech %ss\tlead %ss\n' "$f" "$total" "$speech" "${lead:-0}"
+done
+echo "words/s = words in the line / speech; over 2.9 rushed, under 2.1 slow: rewrite the line, never speed up the audio"

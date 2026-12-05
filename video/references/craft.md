@@ -15,7 +15,9 @@ Numbers at 30 fps (1 frame ≈ 33 ms). [practice] = studio convention, no single
 
 Fields per row:
 
-`id · start–end (s) · frames · beat (bar/beat index) · emotion · information · VO text · words · on-screen text · visual/action · asset (rebuilt UI / capture / graphic / footage) · match from previous (shape, motion, colour) · audio offset (J/L, ±frames) · transition · SFX/music cue · hold?`
+`id · start–end (s) · frames · arc role (hook / build / turn / payoff) · shot size (WIDE / MEDIUM / CU / DETAIL) · visual owner (the one thing that carries the shot) · beat or phrase anchor · emotion · information · VO text · words · on-screen text · visual/action · asset (rebuilt UI / capture / graphic / footage) · enters how (already moving?) · leaves how (seam) · match from previous · audio offset (J/L, ±frames) · SFX/music cue · hold?`
+
+Storyboard faults to catch before any pixels (OpenMontage `lib/slideshow_risk.py`, higgsfield `validate_motion_script.py`): the same shot size 3 scenes in a row, more than 60 % static scenes, no hero scene, the same place 3 scenes in a row, a return to a place opening wide again, two shots with the same 8-word description, a scene with no shot intent. `starter/scripts/check-storyboard.ts` checks word rate, digits, the opening sentence, the end card, seam direction and 3 same-kind scenes in a row.
 
 Scene duration ≈ VO words ÷ 2.4 + 0.5–1 s. Shots 4–8 s in a 60–90 s film, 5–7 s when UI carries the story [practice].
 
@@ -35,6 +37,22 @@ Scene duration ≈ VO words ÷ 2.4 + 0.5–1 s. Shots 4–8 s in a 60–90 s fil
 - Beat grid: one beat = 1800 / BPM frames (15 at 120 BPM); one 4/4 bar = 240 / BPM s. Main cuts on bars or every 2–4 beats, 1–2 frames early [practice].
 - Hold 12–24 frames of stillness or near-silence before the key line, reveal or logo [practice].
 - One collision cut (problem image → solution image) at the turn (Eisenstein, *Film Form*, 1949).
+### Seams
+
+Cut at peak velocity, matching direction and speed on both sides (HyperFrames `cut-the-curve` and `motion-doctrine` skills, github.com/heygen-com/hyperframes). `starter/src/seams.tsx` implements them as Remotion presentations; set `seam` per scene in `storyboard.ts`.
+
+| Seam | Exit | Entry | Use |
+|---|---|---|---|
+| cut the curve (`left`/`right`/`up`/`down`) | accelerates (power4 in) ~12 % of the frame, blur to 10 px, fades by ~55 % | starts mid-path at opacity 0.35, decelerates (power4 out), same distance and duration | the default between scenes |
+| zoom-through (`push`) | scale 1 → 1.2 | 0.75 → 1 | going deeper into the same thought |
+| inverse zoom-through (`pull`) | scale 1 → 0.8 | 1.25 → 1 | arrival, payoff, end card |
+
+- One main direction for the whole film; another direction only when it means something.
+- On a zoom seam the scale keeps changing the same way across the cut: never a receding exit answered by a grow-from-small entrance.
+- Use 3–5 seam kinds per film, each with a cause on screen (zoom through the button that was clicked, the object becomes the next world, colour flood from the CTA, iris from the click). A hard cut is punctuation, at most about a third of the seams.
+- Never a crossfade on every cut, never the same entrance for every scene: both read as machine-made (HyperFrames `references/motion.md`).
+- Note to fix map: "feels like slides" → enter the next scene through an object; "fast but chaotic" → one owner per shot, fewer simultaneous moves; "smooth but slow" → shorter holds, overlapping seams; "beautiful but generic" → one complete product interaction with a real output (minimax `brand-promo-video-generator`).
+
 - Match cuts carry shape, position, motion direction or colour; keep the subject within ~10 % of frame width across the cut. Smith, T. J. (2012). *Projections* 6(1). DOI 10.3167/proj.2012.060102. Prefer them to wipes and slides on every cut.
 - J/L cuts: sound leads (J) or trails (L) the picture by 6–15 frames; hard cuts with sound and picture together are punctuation [practice].
 - Ending: motion drops to calm, one held shot 60–90 frames (logo + line + URL) plus ~30 frames tail, on a musical resolution.
@@ -55,7 +73,11 @@ Principles: Thomas, F. & Johnston, O. (1981). *The Illusion of Life*. Abbeville.
 | spring | `{damping: 200}` for UI; default (damping 10) bounces | logo/badges only: overshoot 5–10 %, settle in 6–10 frames |
 
 - Never linear, except constant drift (camera push, parallax).
-- Move the camera: a slow push of 2–5 % scale over every hold, so nothing is frozen [practice].
+- Landed text holds dead still; the world moves instead (backdrop light, parallax, a camera travelling over a scene). A slow uniform zoom on every scene is a generated-film tell (HyperFrames `references/motion.md`). `starter/scripts/check-mp4.sh` flags any 2 s with nothing changing.
+- Camera over a world bigger than the frame (`starter/src/Camera.tsx`): open tight on an action, hold while it finishes, pull back to show where it sits, travel to the payoff, settle. Repeat a key to hold; moves 14–24 frames; zoom interpolated in log space; arrive one beat before a click; zoom in until UI text is ≥ 28 px on screen; never crop the text being read (liamrjohnston `cinematic-camera`, mort1d `scene-cookbook.md` §23).
+- Retargeting: `track()` in `starter/src/motion.ts` sums one spring per new target, so a cursor or panel changes destination mid-move without a jerk (barty-bart `motion-broll`).
+- One shape, never cut: a container changes width, height and corner radius (not scale, so text stays sharp) and its content swaps with a short blur, instead of a crossfade between two cards (mort1d `scene-cookbook.md` §22).
+- Counters: compute the value from the frame, never through a spring, so motion blur never shows two values.
 - Parallax layers at ~0.3 / 0.6 / 1× camera speed [practice].
 - Order of entry: frame and headers, then body and images, then data; the most important element last (Carbon choreography).
 - Anticipation (3–5 frames, 5–10 % of the distance) only on the hero move; children settle 2–4 frames after their parent [practice].
@@ -68,15 +90,20 @@ Principles: Thomas, F. & Johnston, O. (1981). *The Illusion of Life*. Abbeville.
 
 ## Visual design
 
-- Safe areas: title-safe 90 % (96 px sides, 54 px top/bottom at 1920×1080). 9:16: keep ~250 px at the bottom and the right edge clear for platform UI. Netflix Backlot, *Title Safe and Safe Action*. Remotion's layout rule for 1080-wide frames: ≥ 80 px from the sides, ≥ 100 px top and bottom, headline ≥ 84 px, supporting text ≥ 44 px.
+- Safe areas: title-safe 90 % (96 px sides, 54 px top/bottom at 1920×1080). 9:16: keep text inside y 360–1420 px and clear of the right 120 px for platform UI. Netflix Backlot, *Title Safe and Safe Action*. Remotion's layout rule for 1080-wide frames: ≥ 80 px from the sides, ≥ 100 px top and bottom, headline ≥ 84 px, supporting text ≥ 44 px.
 - Grid: 12 columns (landscape), 4–6 (portrait), 8 px baseline; every value from one constants file. Müller-Brockmann, J. (1981). *Grid Systems in Graphic Design*.
 - Type: at most two families; sizes at 1080p: hero 120–200 px, headline 64–96, body 36–48, caption ≥ 28; portrait ~1.2×; 3–4 sizes per frame; display tracking −1 to −3 %, all-caps labels +5 to +12 %; 3–7 words per line, ≤ 2 lines per beat; leading 1.0–1.1 display, 1.3–1.5 body. Bringhurst, R. *The Elements of Typographic Style*. No hairlines (they flicker).
 - Colour: ~60 % background, 30 % surfaces and type, 10 % accent; one accent hue, for the focal word or the CTA. Judge colours in the rendered frame, not as swatches. Albers, J. (1963). *Interaction of Color*. No pure #000 or #fff.
+- Glow on one hero element per frame at most.
 - Glow: blurred copy at 20–40 % opacity, 40–120 px blur in the accent colour, not a hard text-shadow.
+- Full-frame dark linear gradients band under H.264: use radial gradients or a solid with a local glow. An accent under 15 % opacity disappears in compression (HyperFrames `references/look.md`).
 - Gradients: neighbouring hues, slow (cycle ≥ 8 s), with grain on top to stop banding (8-bit has 256 tones per channel): SVG `feTurbulence` at 3–6 % in overlay, re-seeded every 1–2 frames.
 - Vignette 10–20 % at the corners, never a visible ring. Light leaks or bloom ≤ 1 per scene, 10–25 % opacity.
 - Depth: 3 planes (background blurred 8–20 px and scaled 1.05–1.1, sharp midground, optional foreground); soft shadows 30–80 px blur, 15–25 % opacity, one light direction.
-- One focal point per frame on a thirds point; ≥ 40 % negative space.
+- One focal point per frame on a thirds point; ≥ 40 % negative space, but no tiny product: a device or browser takes 60–80 % of the width when it is the hero (buildatscale `promo-video`).
+- 9:16 text zone: y 360–1420 px, clear of the right 120 px (charlie947 `reel-export`).
+- Mixed sources (captures, generated B-roll, footage): level brightness and saturation per clip first, then one shared look in the same order (key, grade, texture, distortion); a 16:9 clip in 9:16 sits on a blurred, darkened copy of itself, never black bars (layer `layer-video-looks`).
+- Brand motion: a logo reveal is anticipation 200–400 ms, reveal 400–800 ms, settle 200–400 ms, then 1–2 s still. Ask: would a competitor use identical motion? Without the UI, is the motion still ours? (dylantarre `brand-marketing`, `brand-consistency`).
 - Premium tech films share restraint: plain background, one accent, two typefaces, real or faithfully rebuilt UI, ease-out motion, cut on the music, a quiet final lockup.
 
 ## Showing the product
@@ -85,6 +112,9 @@ Principles: Thomas, F. & Johnston, O. (1981). *The Illusion of Life*. Abbeville.
 - Simplify: remove controls that do not serve the feature, keep it recognisably the product.
 - Follow one stable object (one sentence spoken, one subtitle) through the whole change.
 - Cursor: SVG cursor along a curve with spring easing, small scale-down on click plus a ripple.
+- AI product spine: user intent → the system working → what it can do → execution → output → proof → logo, with at least one chain the viewer follows from request to result (minimax `brand-promo-video-generator`).
+- "How it works" diagrams: containers, then nodes, then edges, then labels; the active part lit, the rest at ~0.35 opacity; each colour keeps one meaning for the whole film; hold each step 0.5–1.5 s on its VO line (iart `diagram-animation`).
+- Terminal or code inserts: real commands, real output, typed at reading speed; no fake checklist styling (liamrjohnston `terminal-inserts`).
 - Device frames mostly for mobile; floating UI on a plain background for software [unverified].
 
 ## Multimedia principles (Mayer 2020)
@@ -93,10 +123,13 @@ Coherence (cut what does not carry the message) · signalling (highlight the one
 
 ## Sound
 
+- Measure the music before cutting (librosa beat and onset analysis, as OpenMontage `music-to-video/scripts/analyze-beatgrid.py`). BPM is reliable only on rhythmic music; on calm beds it invents a metronome, often at double tempo, so pace by phrase and energy instead. Compute beat n as `round(n * fps * 60 / BPM)`, never by adding a rounded beat (drifts 2 frames in 32 beats). A move that lands on a hit starts 40–190 ms early. Start the track at its strong section, not a quiet intro (HyperFrames `references/film.md`).
+- Place every SFX from a named cue frame that the scene also reads, never typed seconds (they drift after the first timing edit; mort1d).
 - Pick the track before cutting; one track; no vocals under VO. In 60 s: setup 0–8 s, build 8–40 s, lift 40–45 s on the key message, resolve under the logo [practice].
 - Fit the track by cutting on bar lines (remove a repeated phrase) with a 10–30 ms crossfade; end on the track's real ending, never a fade-out:
   `ffmpeg -i m.wav -filter_complex "[0]atrim=0:16,asetpts=N/SR/TB[a];[0]atrim=32:76,asetpts=N/SR/TB[b];[a][b]acrossfade=d=0.03" out.wav`
 - Sound accents only with a visible cause (whoosh on a fast move, soft click on a UI tap, riser into the drop, low hit on the title), about one per 3–5 s, 6–10 dB under the VO; cut 200–400 Hz on whooshes. Room tone at −45 to −50 dBFS so silence is never digital zero [practice].
+- Rotate 2–3 takes of a repeated SFX; the same whoosh on every cut is a tell. A bed whose energy sits under 150 Hz plays as nothing on a phone speaker (HyperFrames `references/sound.md`).
 - After a crescendo, drop to near silence for the lockup with one small sound (Apple "Don't Blink").
 - VO direction: "a colleague explaining over coffee", 140–160 wpm, warm, smile on the key line, no upward sell on the brand name.
 - Ducking (sidechain): `ffmpeg -i vo.wav -i music.wav -filter_complex "[0]asplit[v][sc];[1][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[m];[v][m]amix=inputs=2:normalize=0[out]" -map "[out]" mix.wav`
@@ -104,7 +137,7 @@ Coherence (cut what does not carry the message) · signalling (highlight the one
   1. `ffmpeg -i mix.wav -af loudnorm=I=-14:TP=-1:LRA=11:print_format=json -f null -`
   2. `ffmpeg -i mix.wav -af loudnorm=I=-14:TP=-1:LRA=11:measured_I=…:measured_TP=…:measured_LRA=…:measured_thresh=…:offset=…:linear=true -ar 48000 final.wav`
   3. `ffmpeg -i video.mp4 -i final.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k out.mp4`
-  Check: `ffmpeg -i out.mp4 -af ebur128=peak=true -f null -`.
+  Check on the exported MP4, not the WAV (the AAC encoder can add several dB of peak): `ffmpeg -i out.mp4 -af ebur128=peak=true -f null -`.
 
 ## Accessibility and formats
 

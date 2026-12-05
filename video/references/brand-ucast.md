@@ -13,6 +13,16 @@ Read from https://ucast.me on 2026-12-05. Re-check the site before each video: c
 - Tone: plain, short, informal, addresses the viewer as "you", sentences often without a subject ("Speak and the text appears…"). No hype, no jargon.
 - Languages: English (default), Portuguese, French, Spanish. Make one script per language, not a word-for-word translation.
 
+## Lexicon (display → spoken)
+
+| Display | Spoken | State |
+|---|---|---|
+| ucast.me | ask the owner, per language | unknown |
+| Spokenote | ask the owner | unknown |
+| Langwave | ask the owner | unknown |
+
+Fill this before the first narration and keep it here; never guess a pronunciation.
+
 ## Apps
 
 | App | Line from the site | Page |

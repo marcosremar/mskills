@@ -1,7 +1,7 @@
 import { loadFont as loadSans } from "@remotion/google-fonts/Archivo";
 import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
 import React from "react";
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { brand } from "./brand";
 import { dur, ease, stagger } from "./motion";
 
@@ -57,26 +57,32 @@ const Headline = ({ text, size = 96, delay = 0, accent }: { text: string; size?:
 
 const Grain = () => {
   const frame = useCurrentFrame();
+  const shift = random(`grain-${Math.floor(frame / 2)}`) * 256;
   return (
-    <AbsoluteFill style={{ mixBlendMode: "overlay", opacity: 0.06, pointerEvents: "none" }}>
-      <svg width="100%" height="100%">
-        <filter id="grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={Math.floor(frame / 2)} />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#grain)" />
-      </svg>
-    </AbsoluteFill>
+    <AbsoluteFill
+      style={{
+        backgroundImage: `url(${staticFile("grain.png")})`,
+        backgroundPosition: `${shift}px ${shift * 0.7}px`,
+        mixBlendMode: "overlay",
+        opacity: 0.07,
+        pointerEvents: "none",
+      }}
+    />
   );
 };
 
 const Backdrop = () => {
   const frame = useCurrentFrame();
-  const drift = Math.sin(frame / 90) * 6;
+  const t = frame / 30;
+  const ax = 28 + Math.sin(t * 0.9) * 14;
+  const ay = 32 + Math.cos(t * 0.7) * 10;
+  const bx = 76 + Math.cos(t * 0.6) * 12;
+  const by = 74 + Math.sin(t * 0.8) * 10;
   return (
     <>
       <AbsoluteFill
         style={{
-          background: `radial-gradient(60% 55% at ${30 + drift}% ${35 - drift / 2}%, ${c.veil}33 0%, transparent 70%), ${c.screen}`,
+          background: `radial-gradient(55% 50% at ${ax}% ${ay}%, ${c.veil}40 0%, transparent 70%), radial-gradient(45% 45% at ${bx}% ${by}%, ${c.veil}24 0%, transparent 70%), ${c.screen}`,
         }}
       />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.45) 100%)" }} />
@@ -86,15 +92,11 @@ const Backdrop = () => {
 
 const Frame = ({ children, center = false }: { children: React.ReactNode; center?: boolean }) => {
   const u = useUnit();
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-  const push = interpolate(frame, [0, durationInFrames], [1, 1.03]);
   return (
     <AbsoluteFill style={{ fontFamily: sans, color: c.ink }}>
       <Backdrop />
       <AbsoluteFill
         style={{
-          scale: String(push),
           padding: `${110 * u}px ${96 * u}px`,
           justifyContent: "center",
           alignItems: center ? "center" : "flex-start",
@@ -158,14 +160,16 @@ export const PointScene = ({ headline, keywords }: { headline: string; keywords:
 export const ScreenScene = ({ headline, image, label }: { headline: string; image: string; label?: string }) => {
   const u = useUnit();
   const portrait = usePortrait();
+  const frame = useCurrentFrame();
   const p = useProgress(8, dur.long);
+  const zoom = interpolate(frame, [0, 40, 64], [1.35, 1.35, 1], { easing: ease.move, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <Frame>
       <Headline text={headline} size={64} />
       <div
         style={{
           marginTop: 44 * u,
-          width: portrait ? "100%" : "62%",
+          width: portrait ? "100%" : "56%",
           aspectRatio: "16 / 9",
           borderRadius: 20 * u,
           overflow: "hidden",
@@ -174,10 +178,12 @@ export const ScreenScene = ({ headline, image, label }: { headline: string; imag
           position: "relative",
           opacity: p,
           translate: `0 ${(1 - p) * 60 * u}px`,
-          scale: String(0.94 + p * 0.06),
         }}
       >
-        <Img src={staticFile(image)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <Img
+          src={staticFile(image)}
+          style={{ width: "100%", height: "100%", objectFit: "cover", scale: String(zoom), transformOrigin: "20% 20%" }}
+        />
         {label ? (
           <div
             style={{
@@ -216,16 +222,41 @@ export const EndScene = ({ cta, url }: { cta: string; url: string }) => {
   );
 };
 
+export const splitCues = (text: string, maxChars = 42, maxLines = 2) => {
+  const lines: string[] = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const last = lines[lines.length - 1];
+    if (last && (last + " " + word).length <= maxChars) lines[lines.length - 1] = last + " " + word;
+    else lines.push(word);
+  }
+  const cues: string[] = [];
+  for (let i = 0; i < lines.length; i += maxLines) cues.push(lines.slice(i, i + maxLines).join("\n"));
+  return cues;
+};
+
 export const Caption = ({ text }: { text: string }) => {
   const u = useUnit();
   const portrait = usePortrait();
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const cues = splitCues(text);
+  const words = cues.map((c) => c.split(/\s+/).length);
+  const total = words.reduce((a, b) => a + b, 0);
+  let start = 0;
+  let index = 0;
+  for (let i = 0; i < cues.length; i++) {
+    const length = (words[i] / total) * durationInFrames;
+    if (frame >= start) index = i;
+    start += length;
+  }
   const p = useProgress(4, dur.short);
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: (portrait ? 330 : 54) * u }}>
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: (portrait ? 500 : 54) * u }}>
       <div
         style={{
           opacity: p,
           maxWidth: "80%",
+          whiteSpace: "pre-line",
           fontFamily: sans,
           fontSize: 34 * u,
           lineHeight: 1.3,
@@ -236,7 +267,7 @@ export const Caption = ({ text }: { text: string }) => {
           borderRadius: 10 * u,
         }}
       >
-        {text}
+        {cues[index]}
       </div>
     </AbsoluteFill>
   );

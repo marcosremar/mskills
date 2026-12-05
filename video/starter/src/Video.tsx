@@ -1,9 +1,9 @@
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
-import { fade } from "@remotion/transitions/fade";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, staticFile } from "remotion";
 import { brand } from "./brand";
 import { FPS, TRANSITION_FRAMES, type Scene, type VideoProps } from "./storyboard";
+import { seam } from "./seams";
 import { Caption, EndScene, PointScene, ScreenScene, TitleScene } from "./scenes";
 
 const SceneView = ({ scene }: { scene: Scene }) => {
@@ -27,7 +27,7 @@ export const Video = ({ scenes, captions, voiceover, music }: VideoProps) => (
           ? [
               <TransitionSeries.Transition
                 key={`t-${scene.id}`}
-                presentation={fade()}
+                presentation={seam(scene.seam ?? "left")}
                 timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
               />,
             ]

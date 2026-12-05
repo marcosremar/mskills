@@ -10,9 +10,13 @@ Checked against Remotion 4.0.548 (2026-12-05). For any API detail, the official 
 | `src/motion.ts` | easing curves, durations, stagger (the motion language) |
 | `src/storyboard.ts` | scene types, `demo` storyboard, `FPS`, `TRANSITION_FRAMES`, `totalFrames` |
 | `src/scenes.tsx` | `TitleScene`, `PointScene`, `ScreenScene`, `EndScene`, `Caption`; backdrop glow, vignette, grain, camera push, masked word reveal |
-| `src/Video.tsx` | `TransitionSeries` over the scenes, optional `voiceover` and `music` (music at 0.12 under VO) |
+| `src/Video.tsx` | `TransitionSeries` over the scenes with each scene's `seam`, optional `voiceover` and `music` (music at 0.12 under VO) |
+| `src/seams.tsx` | velocity-matched seams as presentations: `left`/`right`/`up`/`down` (cut the curve), `push` (zoom-through), `pull` (inverse) |
+| `src/Camera.tsx` | camera over a world bigger than the frame: `shots` of `{at, x, y, zoom}`, eased, zoom in log space |
+| `scripts/check-storyboard.ts` | plan check before pixels (`npx tsx scripts/check-storyboard.ts`) |
+| `scripts/check-mp4.sh`, `scripts/vo-check.sh` | MP4 and narration checks (ffmpeg) |
 | `src/Root.tsx` | `Landscape`, `Portrait`, `Square` compositions; duration from the scenes via `calculateMetadata` |
-| `public/logo.svg`, `public/screen.png` | ucast.me logo, placeholder product screen |
+| `public/logo.svg`, `public/screen.png`, `public/grain.png` | ucast.me logo, placeholder product screen, grain tile (shifted per frame, cheaper than an SVG filter) |
 
 Scene kinds: `title` (kicker + headline), `point` (headline + keyword chips), `screen` (headline + product image, label), `end` (logo + CTA + URL). Add a kind by adding a union member in `storyboard.ts` and a case in `Video.tsx`. The starter is the baseline, not the ceiling: a studio film needs scenes built for its idea (rebuilt UI, people, a metaphor), using the same tokens.
 
@@ -40,6 +44,13 @@ Scene kinds: `title` (kicker + headline), `point` (headline + keyword chips), `s
 - Component libraries to borrow from (check licences): remotion-bits.dev, remocn.dev, snapcn.dev, onda.video, and Studio's Elements (`npx remotion elements use`, official `remotion-elements` skill).
 - Reference: Fireship "This video was made with code" (in the Remotion README).
 
+## Pitfalls
+
+- 3D transforms inside transitions render unreliably; diagonal `clipPath` wipes leave slivers at the edges (buildatscale `promo-video`).
+- Load every font before frame 0, including fonts only later scenes use, or frame 0 draws a fallback (charlie947 `motion-effects`).
+- A scene's own entrances play during the seam that brings it in: keep them in the seam's direction or start them after the seam.
+- A camera zoom must keep the text being read inside the frame; zoom the product, not the headline.
+
 ## Commands
 
 ```bash
@@ -59,5 +70,7 @@ npx remotion render Landscape out/x.mp4 --props=./props.json
 - `--scale=2` renders a 1080p composition at 4K.
 - Gradients band in JPEG frames: use `--image-format=png` for stills, low CRF, and grain.
 - Hero loop for the web: render H.264 and also `--codec=vp9` (.webm); keep it small; make the last frame match the first.
+- Social upload: `ffmpeg -i in.mp4 -c:v libx264 -crf 18 -pix_fmt yuv420p -color_range tv -movflags +faststart -c:a aac -b:a 192k out.mp4`; add a silent AAC track if there is no sound (some platforms reject video without audio).
+- Seamless hero loop: rotate it so frame 1 is the finished picture, check first vs last frame, and for a GIF use `paletteuse=dither=none` (charlie947 `loop-cover`).
 - Test renders for a company licence: `--license-key=<key> --is-production=false`.
 - `create-video` refuses to run inside an existing git repo; scaffold in a fresh folder.

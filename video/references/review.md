@@ -2,9 +2,26 @@
 
 Run at each gate on what exists (script, stills, animatic, MP4). Look at the frames; a successful render proves nothing. Report each item as pass, fail (with the fix) or not checked.
 
-## Scorecard
+## Who reviews
 
-Score 1–10 on the three Motion Awards criteria: **craftsmanship**, **clarity of message**, **creativeness** (motionawards.com/faq; a nominee needs 7.0). Then the D&AD questions in order: is the idea inspiring, is it brilliantly executed, does the medium elevate the idea (D&AD Entry Kit 2026). Vimeo Staff Pick asks for concept, craft, execution and originality; polish alone is not enough. **Below 7 on any criterion: fix before showing the user.**
+The builder does not grade its own work. At the style-frame gate and before delivery, launch a separate reviewer agent with only the brief, the storyboard, the reference frames and the contact sheets (not the code, not your opinion). It writes `REVIEW.md` (liamrjohnston `visual-critic.md`; HyperFrames `references/review.md`; OpenMontage `reviewer.md`).
+
+## Notes, not scores
+
+Never score out of 10: a number finds nothing to fix. Each note is one line:
+
+`t=4.2s · where · problem → exact change · what stays`, ranked **P0** (breaks the film), **P1** (a viewer notices), **P2** (polish).
+
+- Every P0 points to a frame or a field, carries its fix, and comes with a scan for other cases of the same kind.
+- Name the weakest shot, and say what was measured versus only looked at.
+- Two revision rounds at most per gate; after that, change the plan.
+- Stranger test: describe each beat frame as someone who has never seen the brief. An object you would have to explain is a P0.
+- Words-covered test: with VO and text hidden, do the pictures alone tell the story?
+- Then ask the award questions as P0/P1 checks: is the idea inspiring and specific, is it brilliantly executed, does the medium elevate the idea, is every motion caused by something (D&AD Entry Kit 2026; Motion Awards craftsmanship, clarity, creativeness).
+
+## Banned (generated-film tells)
+
+Scene counters ("01 / 06") · viewfinder or HUD frames · fade-on-gradient slideshow · logo alone on black as frame 1 · checklist-styled terminal · motion with no cause (scale, fade, stagger that explains nothing) · slow zoom as the only camera idea · crossfade on every cut · the same entrance for every scene · glowing brains, particle networks, stock "AI" imagery · generated faces and hands (mort1d `story-and-motion.md` §9; liamrjohnston `rejected-patterns.md`; HyperFrames `story.md` §8).
 
 ## Script gate
 
@@ -13,6 +30,7 @@ Score 1–10 on the three Motion Awards criteria: **craftsmanship**, **clarity o
 - [ ] Read aloud, it fits the word budget (2.3 words/s minus pauses).
 - [ ] Every claim is true today, with its condition; no hype words (FTC 2023).
 - [ ] The film can be told without the brand name.
+- [ ] `npx tsx scripts/check-storyboard.ts` passes (word rate, digits, opening sentence, end card, seam direction, scene variety).
 
 ## Stills (sample at every cut and every ~0.5 s)
 
@@ -21,14 +39,18 @@ npx remotion render <Id> out/review --frames=0,15,30,... --image-format=png --se
 ffmpeg -i out/review/element-%03d.png -filter_complex tile=4x3 -frames:v 1 sheet.png   # contact sheet
 ```
 
-- [ ] Text inside title-safe (90 %); in 9:16 nothing important in the bottom ~250 px or right edge.
+Make three sheets (HyperFrames `references/review.md`): each scene's start and middle; a strip across every cut (cut −6, −2, 0, +2, +6 frames); the beat frames scaled to 360 px wide, as on a phone. Render stills with the props you will ship, not the defaults.
+
+- [ ] Text inside title-safe (90 %); in 9:16 text inside y 360–1420 px and clear of the right 120 px.
 - [ ] Text contrast ≥ 4.5:1 (3:1 for large text); type ≥ 28 px at 1080p; no hairlines.
 - [ ] One focal point per frame; ≥ 40 % negative space; one accent colour; ≤ 2 typefaces.
 - [ ] Brand: exact name spelling, colours, fonts, logo clear space, URL right.
 - [ ] Spelling in every language on screen (read every text frame; OCR if available).
 - [ ] No generated-image artifacts (hands, garbled text, warping, faces drifting between shots).
 - [ ] First 3–5 s: a hook, ≥ 2 shots, brand by 5 s, makes sense muted (Google ABCD).
-- [ ] Every scene has a moving element or camera push; nothing fully frozen except the deliberate hold.
+- [ ] Every reveal is judged on its landing frame: count-ups at their exact final value, titles fully set (layer `layer-motion-graphics`).
+- [ ] The world keeps moving under still text; nothing fully frozen except the end hold (≥ 2 s, completely still).
+- [ ] All formats side by side: logo, palette, type, grid, copy and size match; any unexplained difference is drift (higgsfield `brand-lock.md`).
 
 ## Motion (step through frames around each move)
 
@@ -40,15 +62,15 @@ ffmpeg -i out/review/element-%03d.png -filter_complex tile=4x3 -frames:v 1 sheet
 ## MP4
 
 ```bash
-ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,color_space -of compact out.mp4
-ffmpeg -i out.mp4 -vf blackdetect=d=0.3,freezedetect=n=0.003:d=2 -an -f null - 2>&1 | grep -E "black_|freeze_"
-ffmpeg -i out.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -12
+sh scripts/check-mp4.sh out.mp4      # stream, black and frozen frames, opening motion, loudness
+sh scripts/vo-check.sh public/vo/*.wav   # measured speech length and lead silence per take
 ```
 
 - [ ] Size, fps, codec, bt709, duration as briefed.
 - [ ] No unintended black or frozen frames (the end hold is intended).
 - [ ] Loudness −14 LUFS integrated (±1), true peak ≤ −1 dBTP.
-- [ ] VO transcribed (whisper) and diffed against the script; VO not buried under music.
+- [ ] Each VO take measured: speech starts ~1 s into its scene and ends ≥ 0.5 s before it closes; words per second of speech between 2.1 and 2.9; a bad line is rewritten and regenerated, never sped up (higgsfield `measure_narration_takes.py`).
+- [ ] VO transcribed (whisper) and diffed against the script; drop words Whisper invents over final silence ("Thank you."); VO not buried under music.
 - [ ] A/V sync within ±1 frame on hits; cuts on the bars.
 - [ ] End card holds ≥ 2 s with CTA and URL.
 - [ ] Captions present on VO, synced, readable.
