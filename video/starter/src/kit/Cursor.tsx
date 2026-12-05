@@ -39,7 +39,8 @@ const pressAt = (frame: number, presses: Press[]) => {
 
 const rippleAt = (frame: number, presses: Press[]) => {
   const started = presses.filter((p) => frame >= p.from && frame < p.from + RIPPLE);
-  return started.length ? (frame - started[started.length - 1].from) / RIPPLE : -1;
+  const last = started[started.length - 1];
+  return last ? { at: last.from, p: (frame - last.from) / RIPPLE } : null;
 };
 
 export const Cursor = ({ keys, size = 1, color = c.ink, accent = c.phos }: { keys: CursorKey[]; size?: number; color?: string; accent?: string }) => {
@@ -48,20 +49,21 @@ export const Cursor = ({ keys, size = 1, color = c.ink, accent = c.phos }: { key
   const { x, y } = cursorAt(frame, keys);
   const press = pressAt(frame, presses);
   const ring = rippleAt(frame, presses);
-  const r = 30 * size * (0.4 + Math.max(ring, 0));
+  const r = 30 * size * (0.4 + (ring?.p ?? 0));
+  const origin = ring ? cursorAt(ring.at, keys) : { x, y };
   return (
     <div style={{ position: "absolute", left: x, top: y, pointerEvents: "none" }}>
-      {ring >= 0 ? (
+      {ring ? (
         <div
           style={{
             position: "absolute",
-            left: -r,
-            top: -r,
+            left: origin.x - x - r,
+            top: origin.y - y - r,
             width: 2 * r,
             height: 2 * r,
             borderRadius: "50%",
             border: `${3 * size}px solid ${accent}`,
-            opacity: 1 - ring,
+            opacity: 1 - ring.p,
           }}
         />
       ) : null}

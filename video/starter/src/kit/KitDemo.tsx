@@ -51,10 +51,13 @@ const layouts = (portrait: boolean) => {
   return { player, list, morph, panels };
 };
 
+const wordAt = (box: Box) => ({ x: box.x + box.w / 2 - 290, y: box.y + box.h - 200 });
+
 const cursorKeys = (box: Box, list: ListBox): CursorKey[] => {
   const head = (t: number) => playheadAt(box, t, LENGTH);
   const toggle = { x: box.x + box.w - 150, y: box.y + box.h - 32 };
-  const word = { x: box.x + box.w / 2 - 150, y: box.y + box.h - 176 };
+  const word = wordAt(box);
+  const slot = slotAt(list, 0);
   return [
     { at: 0, x: box.x + box.w * 0.6, y: box.y + box.h * 0.5 },
     { at: T.drag1 - 10, ...head(53) },
@@ -63,15 +66,17 @@ const cursorKeys = (box: Box, list: ListBox): CursorKey[] => {
     { at: T.drag2, ...head(48.2), dragTo: { ...head(46), frames: 14 } },
     { at: T.toggle - 14, ...toggle },
     { at: T.toggle, ...toggle, click: true },
+    { at: T.toggle + 12, ...toggle },
     { at: T.click - 14, ...word },
     { at: T.click, ...word, click: true },
     { at: T.click, ...word },
-    { at: T.land, x: list.x + list.w / 2, y: word.y + 120 },
+    { at: T.click + 10, ...word },
+    { at: T.land + 10, x: slot.x + 80, y: slot.y + 50 },
   ];
 };
 
 const shots = (width: number, height: number, box: Box): Shot[] => {
-  const bar = { x: box.x + box.w * 0.55, y: box.y + box.h - 60 };
+  const bar = { x: box.x + box.w / 2, y: box.y + box.h - 150 };
   return [
     { at: 0, x: width / 2, y: height / 2, zoom: 1 },
     { at: T.drag1 - 12, ...bar, zoom: 1.5 },
@@ -92,12 +97,12 @@ export const KitDemo = () => {
   const portrait = height > width;
   const { player, list, morph, panels } = layouts(portrait);
   const box = layoutAt(frame, morph);
-  const from = { x: player.x + player.w / 2 - 150, y: player.y + player.h - 260 };
+  const from = { x: wordAt(player).x, y: wordAt(player).y - 120 };
   return (
     <AbsoluteFill style={{ background: c.screen }}>
       <Camera shots={shots(width, height, player)}>
         <Morph layouts={panels} style={{ border: "none", background: "none" }}>
-          <Window title="Saved" />
+          <Window title="Langwave" />
         </Morph>
         {frame >= T.toggle + 16 ? <WordList list={list} items={[{ l2: "épluchez", l1: "peel", meta: "French · cooking · 0:52", at: T.land }]} /> : null}
         <Player
