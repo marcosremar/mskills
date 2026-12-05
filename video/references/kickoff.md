@@ -1,6 +1,6 @@
 # Kickoff: questions before anything is made
 
-Ask before the brief, in two rounds, with the AskUserQuestion tool when the harness has it (multiple choice, the recommended option first with "(Recommended)"), otherwise as a numbered list with lettered options. At most 4 questions per round; skip any question the user already answered or the brand file answers, and say what you assumed. Record the answers at the top of `brief.md`.
+Ask before the brief, in two rounds, with the AskUserQuestion tool when the harness has it (multiple choice, the recommended option first with "(Recommended)"), otherwise as a numbered list with lettered options. At most 4 questions per call of the tool (split Round 1 into two calls if needed); skip any question the user already answered or the brand file answers, and say what you assumed. Record the answers at the top of `brief.md`.
 
 ## Round 1: always
 
@@ -12,7 +12,12 @@ Ask before the brief, in two rounds, with the AskUserQuestion tool when the harn
    - Loop: a site hero or opener, no voice (6–15 s)
 2. **Audience and the one sentence.** Who watches, and what should they repeat afterwards? (Free text; offer two drafts from the brand file.)
 3. **Language(s).** One version, or one script per language (pt, fr, en)? Each language is its own script, not a translation (`story.md`).
-4. **Pictures.** What do we have?
+4. **Quality target (the review loop).** The independent reviewer scores every cut from 0 to 10 (`reviewer.md`); we fix and re-review until the average reaches the target. Which target?
+   - **6, clean:** correct, legible, on brand, no errors; reads as a good template. 1 review round, ~1–2 h. For internal use, tests, drafts.
+   - **7, professional** (Recommended): a clear story with a visible turn, a mix with an arc, varied seams, every platform rule met; what a good agency delivers. 2 rounds, ~half a day.
+   - **8, studio:** someone feels something; the pictures show the fall and the reaction, music and cuts on the beat, nothing to fix at a glance. 3 rounds, ~1 day; usually needs new pictures (generated or recorded).
+   - **9, award level:** an original idea carried by every shot, flawless craft; could enter a Motion Awards or D&AD shortlist. 4+ rounds, several days, custom illustration or footage and a human voice; not reachable with reused plates and TTS.
+5. **Pictures.** What do we have?
    - Rebuilt UI and type only, in code (fastest, no images needed) (Recommended for product, loop, news)
    - Existing images or a video to rebuild from (`plates.md`)
    - New illustrations generated in the cloud (cost per image, `plates.md` § 6)
