@@ -2,6 +2,13 @@ import type { Seam } from "./seams";
 import voJson from "./vo.json";
 
 export type Move = { from: [number, number, number]; to: [number, number, number]; hold?: number };
+export type Portrait = {
+  focus: [number, number];
+  scale?: number;
+  move?: Move;
+  letterbox?: boolean;
+  crop2?: { at: number; focus: [number, number] };
+};
 export type Grade = "neutral" | "cold" | "tense" | "warm";
 export type Stems = "mix" | "music" | "vo" | "room";
 
@@ -28,7 +35,7 @@ export type Scene = Common &
     | { kind: "title"; kicker: string; headline: string }
     | { kind: "point"; headline: string; keywords: string[] }
     | { kind: "screen"; headline: string; image: string; label?: string }
-    | { kind: "plate"; image: string; move: Move; grade?: Grade; overlay?: string }
+    | { kind: "plate"; image: string; move: Move; grade?: Grade; overlay?: string; portrait?: Portrait }
     | { kind: "end"; cta: string; url: string; fine?: string[] }
   );
 

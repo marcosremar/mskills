@@ -3,7 +3,7 @@ import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoCo
 import { ease } from "./motion";
 import { overlays } from "./overlays";
 import { c, Grain } from "./scenes";
-import type { Grade, Move } from "./storyboard";
+import type { Grade, Move, Portrait } from "./storyboard";
 
 export const grades: Record<Grade, string> = {
   neutral: "none",
@@ -12,32 +12,104 @@ export const grades: Record<Grade, string> = {
   warm: "saturate(1.12) sepia(0.08) brightness(1.03)",
 };
 
-export const PlateScene = ({ image, move, grade = "neutral", overlay }: { image: string; move: Move; grade?: Grade; overlay?: string }) => {
+type Overlay = React.FC & { box?: [number, number, number, number] };
+
+const progress = (frame: number, length: number, hold = 0) => {
+  const linear = interpolate(frame, [0, length], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return hold ? ease.move(Math.min(1, Math.max(0, (linear - hold) / (1 - hold)))) : linear;
+};
+
+const drift = (frame: number, k = 1) => `${Math.sin(frame / 47) * 7 * k}px ${Math.cos(frame / 61) * 5 * k}px`;
+
+const Canvas = ({ image, Over, left, top, scale }: { image: string; Over?: Overlay; left: number; top: number; scale: number }) => (
+  <div style={{ position: "absolute", width: 1920, height: 1080, left, top, scale: String(scale), transformOrigin: "0 0" }}>
+    <Img src={staticFile(image)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    {Over ? <Over /> : null}
+  </div>
+);
+
+const warned = new Set<string>();
+const warnOutside = (image: string, overlay: string, Over: Overlay | undefined, windows: [number, number][]) => {
+  const box = Over?.box;
+  if (!box) return;
+  for (const [l, r] of windows) {
+    const key = `${image}|${overlay}|${l.toFixed(1)}`;
+    if ((box[0] < l || box[0] + box[2] > r) && !warned.has(key)) {
+      warned.add(key);
+      console.warn(`plate ${image}: overlay "${overlay}" x ${box[0]}–${box[0] + box[2]} % is outside the portrait crop window ${l.toFixed(1)}–${r.toFixed(1)} % (plates.md § 7)`);
+    }
+  }
+};
+
+const PortraitPlate = ({ image, Over, overlay = "", portrait, move, frame }: { image: string; Over?: Overlay; overlay?: string; portrait: Portrait; move: Move; frame: number }) => {
+  const { durationInFrames, width, height } = useVideoConfig();
+  const k = Math.max(width / 1920, height / 1080);
+  const cw = 1920 * k;
+  const ch = 1080 * k;
+  const top = (height - ch) / 2;
+  const base = portrait.scale ?? 1;
+  const pm = portrait.move ?? { from: [1, ...portrait.focus], to: [1.06, ...portrait.focus], hold: move.hold };
+  const second = portrait.crop2 && frame >= portrait.crop2.at ? portrait.crop2 : undefined;
+  const focus = second?.focus ?? portrait.focus;
+  const length = second ? durationInFrames - second.at : portrait.crop2 ? portrait.crop2.at : durationInFrames;
+  const t = progress(second ? frame - second.at : frame, length, second ? 0 : pm.hold);
+  const origin: [number, number] = second ? focus : [pm.from[1] + (pm.to[1] - pm.from[1]) * t, pm.from[2] + (pm.to[2] - pm.from[2]) * t];
+  const s = pm.from[0] + (pm.to[0] - pm.from[0]) * t;
+  const leftFor = (f: [number, number]) => Math.min(0, Math.max(width - cw, width / 2 - (f[0] / 100) * cw));
+  const left = leftFor(focus);
+  if (!portrait.letterbox) {
+    warnOutside(image, overlay, Over, [portrait.focus, ...(portrait.crop2 ? [portrait.crop2.focus] : [])].map((f) => [(-leftFor(f) / cw) * 100, ((width - leftFor(f)) / cw) * 100]));
+  }
+  if (portrait.letterbox) {
+    const band = width / 1920;
+    const bh = 1080 * band;
+    return (
+      <AbsoluteFill>
+        <AbsoluteFill style={{ filter: "blur(60px) brightness(0.28) saturate(0.8)", scale: "1.25" }}>
+          <Canvas image={image} left={(width - cw) / 2} top={top} scale={k} />
+        </AbsoluteFill>
+        <div style={{ position: "absolute", left: 0, top: (height - bh) / 2, width, height: bh, overflow: "hidden", boxShadow: "0 20px 60px rgba(0,0,0,0.5)" }}>
+          <AbsoluteFill style={{ translate: drift(frame, 0.4), scale: String(1.01 * base * s), transformOrigin: `${origin[0]}% ${origin[1]}%` }}>
+            <Canvas image={image} Over={Over} left={0} top={0} scale={band} />
+          </AbsoluteFill>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  return (
+    <AbsoluteFill style={{ translate: drift(frame, 0.6), scale: String(1.03 * base * s), transformOrigin: `${left + (origin[0] / 100) * cw}px ${top + (origin[1] / 100) * ch}px` }}>
+      <Canvas image={image} Over={Over} left={left} top={top} scale={k} />
+    </AbsoluteFill>
+  );
+};
+
+export const PlateScene = ({ image, move, grade = "neutral", overlay, portrait }: { image: string; move: Move; grade?: Grade; overlay?: string; portrait?: Portrait }) => {
   const frame = useCurrentFrame();
   const { durationInFrames, width, height } = useVideoConfig();
   const w = Math.max(width, (height * 16) / 9);
   const h = (w * 9) / 16;
-  const hold = move.hold ?? 0;
-  const linear = interpolate(frame, [0, durationInFrames], [0, 1], { extrapolateRight: "clamp" });
-  const t = hold ? ease.move(Math.min(1, Math.max(0, (linear - hold) / (1 - hold)))) : linear;
+  const t = progress(frame, durationInFrames, move.hold);
   const [s0, x0, y0] = move.from;
   const [s1, x1, y1] = move.to;
-  const Over: React.FC | undefined = overlay ? overlays[overlay] : undefined;
+  const Over: Overlay | undefined = overlay ? overlays[overlay] : undefined;
   return (
     <AbsoluteFill style={{ overflow: "hidden", backgroundColor: c.screen }}>
-      <AbsoluteFill
-        style={{
-          filter: grades[grade],
-          translate: `${Math.sin(frame / 47) * 7}px ${Math.cos(frame / 61) * 5}px`,
-          scale: String(s0 + (s1 - s0) * t),
-          transformOrigin: `${x0 + (x1 - x0) * t}% ${y0 + (y1 - y0) * t}%`,
-        }}
-      >
-        <div style={{ position: "absolute", width: 1920, height: 1080, left: (width - w) / 2, top: (height - h) / 2, scale: String(w / 1920), transformOrigin: "0 0" }}>
-          <Img src={staticFile(image)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          {Over ? <Over /> : null}
-        </div>
-      </AbsoluteFill>
+      {portrait && height > width ? (
+        <AbsoluteFill style={{ filter: grades[grade] }}>
+          <PortraitPlate image={image} Over={Over} overlay={overlay} portrait={portrait} move={move} frame={frame} />
+        </AbsoluteFill>
+      ) : (
+        <AbsoluteFill
+          style={{
+            filter: grades[grade],
+            translate: drift(frame),
+            scale: String(s0 + (s1 - s0) * t),
+            transformOrigin: `${x0 + (x1 - x0) * t}% ${y0 + (y1 - y0) * t}%`,
+          }}
+        >
+          <Canvas image={image} Over={Over} left={(width - w) / 2} top={(height - h) / 2} scale={w / 1920} />
+        </AbsoluteFill>
+      )}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.28) 100%)" }} />
       <Grain />
     </AbsoluteFill>

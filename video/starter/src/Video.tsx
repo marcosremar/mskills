@@ -17,7 +17,7 @@ const SceneView = ({ scene }: { scene: Scene }) => {
     case "screen":
       return <ScreenScene headline={scene.headline} image={scene.image} label={scene.label} />;
     case "plate":
-      return <PlateScene image={scene.image} move={scene.move} grade={scene.grade} overlay={scene.overlay} />;
+      return <PlateScene image={scene.image} move={scene.move} grade={scene.grade} overlay={scene.overlay} portrait={scene.portrait} />;
     case "end":
       return <EndScene cta={scene.cta} url={scene.url} fine={scene.fine} />;
   }
