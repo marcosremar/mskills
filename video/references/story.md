@@ -73,6 +73,13 @@ Audience · the one sentence the viewer repeats · protagonist and the change in
 - A feature list. In 30–120 s give at most one product fact in an emotional film.
 - On-screen text repeating the narration word for word (redundancy; Mayer 2020). Captions for accessibility are the exception.
 
+## Visible fall, shown payoff
+
+- Each beat row names the face it needs (worry, awkward, proud). A picture that shows another emotion cannot carry the beat.
+- The turn has a reaction shot: the people who change are on screen when it lands (the room hears the question; the speaker answers).
+- The sentence to repeat plays over the shot that shows who it names: "everyone" over the room, not over two friends.
+- A tension line must be set up: "he does something he never does" needs an earlier beat that shows him holding back.
+
 ## Self-check before the script gate
 
 Can you tell the film without the brand name? Is there one protagonist, a fall before the rise, a face at the climax, one sentence to repeat? Does it fit the word budget read aloud? Is every claim true today?

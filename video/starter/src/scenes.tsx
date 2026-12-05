@@ -224,10 +224,20 @@ export const EndScene = ({ cta, url }: { cta: string; url: string }) => {
 
 export const splitCues = (text: string, maxChars = 42, maxLines = 2) => {
   const lines: string[] = [];
-  for (const word of text.split(/\s+/).filter(Boolean)) {
+  for (const sentence of text.split(/(?<=[.!?])\s+/).filter(Boolean)) {
     const last = lines[lines.length - 1];
-    if (last && (last + " " + word).length <= maxChars) lines[lines.length - 1] = last + " " + word;
-    else lines.push(word);
+    if (last && (last + " " + sentence).length <= maxChars) {
+      lines[lines.length - 1] = last + " " + sentence;
+      continue;
+    }
+    let line = "";
+    for (const word of sentence.split(/\s+/)) {
+      if (line && (line + " " + word).length > maxChars) {
+        lines.push(line);
+        line = word;
+      } else line = line ? line + " " + word : word;
+    }
+    lines.push(line);
   }
   const cues: string[] = [];
   for (let i = 0; i < lines.length; i += maxLines) cues.push(lines.slice(i, i + maxLines).join("\n"));

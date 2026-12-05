@@ -40,6 +40,8 @@ Record one file per scene (`public/vo/<scene>.wav`) and run `sh scripts/vo-check
 
 Safest for a brand: Artlist, Epidemic or Musicbed. Generated music adds ownership ambiguity.
 
+Free, scriptable: Kevin MacLeod / Incompetech, CC BY 4.0, direct MP3 at `https://incompetech.com/music/royalty-free/mp3-royaltyfree/<Track%20Name>.mp3` (e.g. "Heartwarming", "Inspired", "Wholesome", "Carefree"). Credit on the end card and in `credits.md`: `"<Track>" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0`. Download 4–8 candidates and measure tempo and energy curve before choosing (`craft.md` § Mix as an arc).
+
 ## Captions
 
 - Captions come from the script text, not from the transcription: align the authored words to Whisper's word timings and fail if any word is lost. Limits: ≤ 2 lines, ≤ 42 characters per line, ≥ 1 s on screen, broken at clauses (higgsfield `audio_to_captions.py`). The starter's `Caption` splits each scene's `vo` into cues within those limits and spreads them over the scene by word count; replace the spread with Whisper timings when there is real VO.

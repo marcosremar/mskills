@@ -23,7 +23,7 @@ export const Video = ({ scenes, captions, voiceover, music }: VideoProps) => (
   <AbsoluteFill style={{ backgroundColor: brand.colors.screen }}>
     <TransitionSeries>
       {scenes.flatMap((scene, i) => [
-        ...(i > 0
+        ...(i > 0 && scene.seam !== "cut"
           ? [
               <TransitionSeries.Transition
                 key={`t-${scene.id}`}

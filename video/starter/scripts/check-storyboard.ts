@@ -19,7 +19,9 @@ if (!end || end.kind !== "end" || end.seconds < 2.5) problems.push("end card mis
 const total = scenes.reduce((a, s) => a + words(s.vo), 0);
 const seconds = scenes.reduce((a, s) => a + s.seconds, 0);
 const seams = scenes.slice(1).map((s) => s.seam ?? "left");
-const lateral = new Set(seams.filter((s) => s !== "push" && s !== "pull"));
+const lateral = new Set(seams.filter((s) => s !== "push" && s !== "pull" && s !== "cut"));
+const commonest = Math.max(0, ...[...new Set(seams)].map((k) => seams.filter((s) => s === k).length));
+if (seams.length >= 5 && commonest / seams.length > 0.6) problems.push(`${commonest} of ${seams.length} seams are the same kind; mix hard cuts on the beat with one or two moves that mean something`);
 if (lateral.size > 1) problems.push(`seams change direction (${[...lateral].join(", ")}); keep one main direction, save others for meaning`);
 for (let i = 2; i < scenes.length; i++)
   if (scenes[i].kind === scenes[i - 1].kind && scenes[i].kind === scenes[i - 2].kind) problems.push(`${scenes[i].id}: three ${scenes[i].kind} scenes in a row`);

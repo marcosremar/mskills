@@ -1,0 +1,10 @@
+#!/bin/sh
+# usage: sh scripts/master.sh out/raw.mp4 out/final.mp4  — two-pass loudnorm to -14 LUFS / -2 dBTP (AAC overshoots ~0.5 dB), video copied
+set -e
+in="$1"; out="$2"
+m=$(ffmpeg -nostats -i "$in" -af loudnorm=I=-14:TP=-2:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+v() { echo "$m" | grep "\"$1\"" | sed 's/.*: "\(.*\)".*/\1/'; }
+ffmpeg -loglevel error -y -i "$in" -c:v copy \
+  -af "loudnorm=I=-14:TP=-2:LRA=11:measured_I=$(v input_i):measured_TP=$(v input_tp):measured_LRA=$(v input_lra):measured_thresh=$(v input_thresh):offset=$(v target_offset):linear=true,aresample=48000" \
+  -c:a aac -b:a 192k -movflags +faststart "$out"
+ffmpeg -nostats -i "$out" -af ebur128=peak=true -f null - 2>&1 | grep -E '^ +(I|Peak):'

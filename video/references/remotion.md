@@ -15,6 +15,7 @@ Checked against Remotion 4.0.548 (2026-12-05). For any API detail, the official 
 | `src/Camera.tsx` | camera over a world bigger than the frame: `shots` of `{at, x, y, zoom}`, eased, zoom in log space |
 | `scripts/check-storyboard.ts` | plan check before pixels (`npx tsx scripts/check-storyboard.ts`) |
 | `scripts/check-mp4.sh`, `scripts/vo-check.sh` | MP4 and narration checks (ffmpeg) |
+| `scripts/master.sh` | two-pass loudnorm to −14 LUFS / −1.5 dBTP, video stream copied |
 | `src/Root.tsx` | `Landscape`, `Portrait`, `Square` compositions; duration from the scenes via `calculateMetadata` |
 | `public/logo.svg`, `public/screen.png`, `public/grain.png` | ucast.me logo, placeholder product screen, grain tile (shifted per frame, cheaper than an SVG filter) |
 
@@ -50,6 +51,9 @@ Scene kinds: `title` (kicker + headline), `point` (headline + keyword chips), `s
 - Load every font before frame 0, including fonts only later scenes use, or frame 0 draws a fallback (charlie947 `motion-effects`).
 - A scene's own entrances play during the seam that brings it in: keep them in the seam's direction or start them after the seam.
 - A camera zoom must keep the text being read inside the frame; zoom the product, not the headline.
+
+- On macOS, Chrome headless cannot read its own files under `~/Documents` (TCC): every render dies with "icudtl.dat not found" / "browser has disconnected". Keep projects outside `~/Documents`, or pass `--browser-executable=<a chrome-headless-shell outside it>`.
+- The seams must never lower opacity over the black background: that is a dip to black on every cut. `seams.tsx` keeps full opacity and scales lateral moves up so no edge shows.
 
 ## Commands
 

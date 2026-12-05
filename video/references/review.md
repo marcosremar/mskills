@@ -6,9 +6,9 @@ Run at each gate on what exists (script, stills, animatic, MP4). Look at the fra
 
 The builder does not grade its own work. At the style-frame gate and before delivery, launch a separate reviewer agent with only the brief, the storyboard, the reference frames and the contact sheets (not the code, not your opinion). It writes `REVIEW.md` (liamrjohnston `visual-critic.md`; HyperFrames `references/review.md`; OpenMontage `reviewer.md`).
 
-## Notes, not scores
+## Scorecard and notes
 
-Never score out of 10: a number finds nothing to fix. Each note is one line:
+The reviewer gives both. The scorecard (/10, one line of reason each) tracks progress between rounds; the notes are what gets fixed. Categories: story and arc · script/VO writing · voice performance · emotional impact · visual design and typography · UI/product clarity · motion and camera · editing and seams · music and sound mix · accessibility · brand consistency · honesty of claims · "made by a great studio?". A 10 is an award shortlist; no score without having looked at the frames, and a category not checked has no score. Each round reports the delta against the previous one. Each note is one line:
 
 `t=4.2s · where · problem → exact change · what stays`, ranked **P0** (breaks the film), **P1** (a viewer notices), **P2** (polish).
 
@@ -74,7 +74,10 @@ sh scripts/vo-check.sh public/vo/*.wav   # measured speech length and lead silen
 - [ ] A/V sync within ±1 frame on hits; cuts on the bars.
 - [ ] End card holds ≥ 2 s with CTA and URL.
 - [ ] Captions present on VO, synced, readable.
-- [ ] Emotional arc: energy (motion, loudness, cut rate) rises to a peak near the turn or reveal and resolves at the end.
+- [ ] Emotional arc: energy (motion, loudness, cut rate) rises to a peak near the turn or reveal and resolves at the end. Measured: `check-mp4.sh` prints the mean level per tenth of the film; the turn window must be the loudest outside the end card, and the gap just before it at least 4 dB above the setup's gaps.
+- [ ] No digital silence (below −60 dBFS) anywhere except the very end: silence plays as a dropout; a quiet beat keeps room tone.
+- [ ] No dip to black at the cuts (`check-mp4.sh` flags frames whose luma falls under 40 % of their neighbours).
+- [ ] Brand terms said right: Whisper the VO and compare each term's spoken form; test 3–4 spellings of the spoken form and keep the one transcribed as separate words.
 
 ## Credits
 

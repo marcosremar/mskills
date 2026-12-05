@@ -37,7 +37,15 @@ Scene duration ≈ VO words ÷ 2.4 + 0.5–1 s. Shots 4–8 s in a 60–90 s fil
 - Beat grid: one beat = 1800 / BPM frames (15 at 120 BPM); one 4/4 bar = 240 / BPM s. Main cuts on bars or every 2–4 beats, 1–2 frames early [practice].
 - Hold 12–24 frames of stillness or near-silence before the key line, reveal or logo [practice].
 - One collision cut (problem image → solution image) at the turn (Eisenstein, *Film Form*, 1949).
-### Seams
+### Mix as an arc
+
+- Give each scene a music level and a room-tone level in the storyboard (`music`, `room`), and automate the volume from them; ramp over ~8 frames at each seam.
+- Fall: music out, room tone up (never digital silence). Tension: music low. Turn: swell from the end of the last line into the payoff, ≥ +4 dB measured. Resolve: music at its natural ending on the end card.
+- Library tracks are flat (measured with librosa RMS per 4 s: Incompetech "Inspired" stays within ±1 dB for 2 min); the arc comes from the edit and the automation, not the track.
+- Cut the track on its beats (librosa `beat_track`) so its own ending lands on the end card: drop whole bars from the middle with a 0.08 s crossfade.
+- Room tone: crowd walla made from TTS sentences in several languages, overlapped, `lowpass=1600,highpass=120,aecho`, loudnorm −26 LUFS, looped; or a recorded ambience with its licence.
+
+## Seams
 
 Cut at peak velocity, matching direction and speed on both sides (HyperFrames `cut-the-curve` and `motion-doctrine` skills, github.com/heygen-com/hyperframes). `starter/src/seams.tsx` implements them as Remotion presentations; set `seam` per scene in `storyboard.ts`.
 

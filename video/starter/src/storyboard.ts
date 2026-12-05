@@ -19,7 +19,7 @@ export const TRANSITION_FRAMES = 18;
 
 export const totalFrames = (scenes: Scene[]) =>
   scenes.reduce((sum, s) => sum + Math.round(s.seconds * FPS), 0) -
-  TRANSITION_FRAMES * Math.max(0, scenes.length - 1);
+  TRANSITION_FRAMES * scenes.slice(1).filter((s) => s.seam !== "cut").length;
 
 export const demo: VideoProps = {
   captions: true,

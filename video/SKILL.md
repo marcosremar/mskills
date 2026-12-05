@@ -27,6 +27,7 @@ Not for editing filmed footage alone (see `references/tools.md`, video-use), nor
 | `references/remotion.md` | building and rendering |
 | `references/review.md` | before showing any render, and at each gate |
 | `references/tools.md` | narration, music, captions, generated assets, other skills |
+| `references/plates.md` | rebuilding or improving a film from an existing video, deck or stills |
 | `starter/` | a tested Remotion kit: brand and motion tokens, 4 scene types, velocity-matched seams, camera rig, timed captions, 3 formats, and check scripts for the storyboard, narration and MP4 |
 
 ## Pipeline: one-way gates
@@ -40,7 +41,9 @@ Run the stages in order. Each stage leaves a file in `video/<slug>/` and ends at
 5. **Animatic** → the scenes at real length with scratch VO (macOS `say` or Kokoro) and the music, rendered at `--scale=0.5`. Locks timing.
 6. **Animation** → full build in Remotion following `references/remotion.md` and the official `remotion-best-practices` skill.
 7. **Sound** → final VO measured with `scripts/vo-check.sh`, music edit, sound accents, mix to −14 LUFS integrated, −1 dBTP (`references/craft.md` § Sound).
-8. **Review and delivery** → a separate reviewer agent runs `references/review.md` on the sheets, `scripts/check-mp4.sh` on the MP4; fix every P0 and P1, then render the formats. Report what was checked and any unverified item. **ask**
+8. **Review and delivery** → a separate reviewer agent runs `references/review.md` on the sheets, `scripts/check-mp4.sh` on the MP4, and returns the scorecard (/10 per category) and P0/P1/P2 notes. Fix every P0 and P1, re-render, and send the new cut back to the same reviewer; repeat until the average is ≥ 8 or two rounds pass, then change the plan (new plates, new idea). Report the scores of every round. **ask**
+
+Improving an existing video: the brief and the script are rewritten first (`references/story.md`); keeping the old script and cleaning the pictures gives the same film. Plates from the old video follow `references/plates.md`.
 
 For a short job (a hero loop, a 15 s cut-down, a script only), run only the stages it needs and say which ones you skipped.
 
