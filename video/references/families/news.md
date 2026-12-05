@@ -137,3 +137,8 @@ Turnaround target [practice]: sources and claims table 1–2 h → script 1 h �
 4. Generate description chapters and the source list from the same JSON (scene starts ÷ fps; every `sources` entry with URL and date).
 5. Shorts: a `Portrait` render of one story from the same JSON (`"scenes": ["hook","wer","limit"]`), captions burned in, opening on the payoff (`../social.md` § 7). YouTube Studio's own clip tool also cuts a Short from the long video and links back to it (support.google.com/youtube/answer/15824265) [official]; use it only when the 16:9 frame reads at 9:16.
 6. Check: `scripts/check-mp4.sh`, `scripts/edge-check.sh` on both formats, master to −14 LUFS, then §7 review.
+
+
+## Where the own test runs
+
+The hands-on model test runs in the cloud, never on the user's machine: the vendor's free web demo, a Hugging Face Space, or a free hosted model, with the URL, the exact prompt, the output and the wall-clock time measured from our side. No local llama.cpp, mlx or ollama runs and no source builds: a 15B model on a 16 GB laptop leaves it unusable.
