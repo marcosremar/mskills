@@ -1,0 +1,13 @@
+**Puzzle 1: The Bat and Ball**
+The ball costs **5 cents (or $0.05)**.
+
+Here is the breakdown:
+*   If the ball costs 5 cents, the bat costs $1.05 (which is 1.00 more than the ball).
+*   $1.05 + $0.05 = $1.10.
+
+**Puzzle 2: The Machines and Widgets**
+It takes **5 minutes**.
+
+Here is the logic:
+*   If 5 machines make 5 widgets in 5 minutes, that means **1 machine makes 1 widget in 5 minutes**.
+*   Therefore, 100 machines will each make 1 widget in 5 minutes, resulting in 100 widgets in the same amount of time. They work in parallel, not sequentially.

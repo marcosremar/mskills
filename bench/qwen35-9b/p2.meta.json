@@ -1,0 +1,28 @@
+{
+ "server_load_s": 4.010310173034668,
+ "ttft_s": 2.3415279388427734,
+ "wall_s": 307.1868212223053,
+ "finish": "stop",
+ "usage": {
+  "completion_tokens": 1325,
+  "prompt_tokens": 76,
+  "total_tokens": 1401,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 76,
+  "prompt_ms": 2337.121,
+  "prompt_per_token_ms": 30.75159210526316,
+  "prompt_per_second": 32.51864152519275,
+  "predicted_n": 1325,
+  "predicted_ms": 304845.597,
+  "predicted_per_token_ms": 230.24591918429005,
+  "predicted_per_second": 4.343182296315075
+ },
+ "thinking_tokens": 1138,
+ "answer_tokens": 183,
+ "peak_rss_kb": 10734380
+}

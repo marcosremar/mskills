@@ -1,0 +1,89 @@
+1.  **Analyze the Request:**
+    *   **Goal:** Create a Pomodoro timer.
+    *   **Format:** Single self-contained HTML file (HTML, CSS, JS all in one).
+    *   **Features:** Start, Pause, Reset buttons.
+    *   **Visuals:** Circular progress ring (SVG is the best choice for this).
+    *   **Constraint:** No external libraries (pure vanilla JS/CSS).
+
+2.  **Structure the HTML:**
+    *   Need a container for the timer card.
+    *   Need the SVG for the ring.
+    *   Need a text display for the time (MM:SS).
+    *   Need a button group (Start, Pause, Reset).
+    *   Need a mode selector (Pomodoro, Short Break, Long Break) to make it actually useful.
+
+3.  **Design the CSS (Styling):**
+    *   *Layout:* Flexbox or Grid to center the card on the screen.
+    *   *Ring Logic:* This is the tricky part. I need an SVG circle where `stroke-dasharray` and `stroke-dashoffset` control the visibility.
+        *   Circumference = 2 * PI * r.
+        *   Offset = 0 (full circle) to Circumference (empty circle).
+    *   *Aesthetics:* Dark mode looks professional. Clean sans-serif fonts.
+    *   *Responsiveness:* Ensure it fits on mobile and desktop.
+
+4.  **Develop the JavaScript (Logic):**
+    *   *State Variables:*
+        *   `timeLeft`: Integer representing seconds remaining.
+        *   `initialTime`: Integer representing the full duration.
+        *   `timerInterval`: To store the `setInterval` ID.
+        *   `isRunning`: Boolean to track state.
+        *   `mode`: Current mode (Work, Short, Long).
+    *   *Constants:* Define durations for Work (25m), Short (5m), Long (15m).
+    *   *Functions:*
+        *   `updateTimerDisplay()`: Format seconds into MM:SS.
+        *   `updateRing()`: Calculate the offset based on `timeLeft` vs `initialTime`.
+        *   `startTimer()`: If running, stop. If paused, start.
+        *   `pauseTimer()`: Clear interval.
+        *   `resetTimer()`: Reset time to initial, stop interval, reset ring.
+        *   `changeMode()`: Switch between Work/Break modes.
+        *   `playSound()`: Simple beep using `AudioContext` (no external files needed).
+
+5.  **Refining the Circular Ring (Math):**
+    *   Let radius $r = 120$.
+    *   Circumference $C = 2 * \pi * 120 \approx 753.98$.
+    *   If `timeLeft` is 0, offset should be $C$.
+    *   If `timeLeft` is `initialTime`, offset should be $0$.
+    *   Formula: `offset = C - (timeLeft / initialTime) * C`.
+
+6.  **Drafting the Code (Mental or Scratchpad):**
+
+    *   *HTML Structure:*
+        ```html
+        <div class="timer-container">
+            <svg>...</svg>
+            <div class="time-display">25:00</div>
+            <div class="controls">...</div>
+        </div>
+        ```
+
+    *   *JS Logic details:*
+        *   Need to handle the "Start/Pause" toggle.
+        *   The `setInterval` needs to run every second (1000ms).
+
+7.  **Implementation Steps (Iterative refinement):**
+
+    *   *Step 1: HTML Skeleton.* Add the SVG with `center="0"` and `stroke="currentColor"`.
+    *   *Step 2: CSS Styling.* Make the SVG circle transparent (`stroke-dasharray` trick). Add a background circle for the track.
+    *   *Step 3: JS Initialization.* Set default time to 25 minutes. Calculate circumference.
+    *   *Step 4: JS Timer Logic.* Implement `setInterval`. Update DOM elements.
+    *   *Step 5: Audio.* Add a simple oscillator beep so it's satisfying without external files.
+
+8.  **Polishing:**
+    *   Make sure the SVG stroke width is appropriate so it doesn't overlap the text too much.
+    *   Add a visual indicator for which mode is active (e.g., color coding).
+    *   Ensure the transition between seconds is smooth.
+
+9.  **Final Code Assembly:** Combine into the single file format requested. (Self-Correction during drafting: Ensure the SVG circle is centered properly using `transform="translate(...)"` so the stroke draws from the top).
+
+10. **Final Review against constraints:**
+    *   Single file? Yes.
+    *   Start/Pause/Reset? Yes.
+    *   Circular progress? Yes.
+    *   No libraries? Yes.
+
+**(Self-Correction during coding the SVG):**
+The SVG needs to be centered.
+`<circle r="120" cx="150" cy="150" ... />`
+To draw the full circle background: `stroke-dasharray="754" stroke-dashoffset="754"` (invisible).
+To draw the active progress: `stroke-dasharray="754" stroke-dashoffset="calculated"` (visible).
+
+Let's write the code.
