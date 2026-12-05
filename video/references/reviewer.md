@@ -21,7 +21,7 @@ Do not read the source code, the storyboard rationale or the builder's notes bey
 Method (do all of it, then write):
 1. Cuts: ffmpeg -i film.mp4 -vf "select='gt(scene,0.3)',showinfo" -f null - 2>&1 | grep -o 'pts_time:[0-9.]*' | cut -d: -f2 > cuts.txt
    Empty or short list (soft cuts, moving plates): retry with gt(scene,0.15) and compare against the contact sheets.
-2. Cut strips, one image per cut with the frames at −6, 0, +6 (t−0.2, t, t+0.2 s at 30 fps):
+2. Also take every storyboard scene boundary from `npx tsx scripts/check-storyboard.ts --json` and add those times to cuts.txt: a one-shot film (a morph, a continuous camera) has no detected cuts, and its layout changes are where text overlaps. Cut strips, one image per cut with the frames at −6, 0, +6 (t−0.2, t, t+0.2 s at 30 fps):
    for t in $(cat cuts.txt); do a=$(echo "if ($t<0.2) 0 else $t-0.2" | bc); ffmpeg -loglevel error -y -ss $a -i film.mp4 -ss $t -i film.mp4 -ss $(echo "$t+0.2" | bc) -i film.mp4 -filter_complex "[0:v]scale=640:-2[a];[1:v]scale=640:-2[b];[2:v]scale=640:-2[c];[a][b][c]hstack=3" -frames:v 1 strip_$t.jpg; done
 3. Contact sheets every 0.5 s: ffmpeg -i film.mp4 -vf "fps=2,scale=480:-2,tile=6x4" sheet_%02d.jpg
 4. Phone sheet: the portrait cut (or the landscape one if no portrait) at 360 px wide, one frame per second:

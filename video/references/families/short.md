@@ -85,6 +85,9 @@ What the table says: every clip speaks and shows text within 1 s (Notion's type-
 5. **Re-time captions** to the cut's VO and re-run the y 360–1420 check; drop the end card for TikTok/Reels and put the name on the last shot.
 6. **One project, many cuts:** each cut is a storyboard (a list of scene ids from the master plus a `hook` scene), rendered from the same source, never re-encoded from another cut. Name files `<slug>-<cut>-<lang>-<platform>.mp4`.
 
+- After any prompt to the viewer ("À toi.", "Repeat", a quiz question), hold ≥ 3 s with the line on screen before the end, in every length.
+- What the story says happened, the pictures show: a list of three saved words needs three saves on screen, or a caption that says the others came earlier.
+
 ## 7. Never do (on top of `../social.md` § 3) and review checks
 
 - Never show the answer before the quiz pause ends; never have the L1 line disagree with the L2 line.

@@ -23,6 +23,7 @@ Checked against Remotion 4.0.548 (2026-12-05). For any API detail, the official 
 | `scripts/vo-check.sh` | speech length and lead silence per take; `--json` writes `src/vo.json` |
 | `scripts/say-check.sh` | brand pronunciation: each spoken form through Kokoro (or `say`) and Whisper |
 | `scripts/check-mp4.sh` | stream, black and frozen frames, opening motion, dips at cuts, loudness, digital silence, level per tenth |
+| `scripts/duck-check.sh` | speech level (vo stem, silences removed) against the music stem; fails under 10 dB |
 | `scripts/arc-check.sh` | the arc on the music stem: turn window ≥ 4 dB above the first 40 % |
 | `scripts/edge-check.sh`, `scripts/ocr-vision.swift` | OCR of frames at each scene change and every 2 s; flags words touching the outer 1.5 % |
 | `scripts/master.sh` | two-pass loudnorm to −14 LUFS with a −2 dBTP target, so the AAC file lands under the −1 dBTP limit; video stream copied |

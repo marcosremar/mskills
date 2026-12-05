@@ -45,6 +45,8 @@ Make three sheets (HyperFrames `references/review.md`): each scene's start and m
 - [ ] Text contrast ≥ 4.5:1 (3:1 for large text); type ≥ 28 px at 1080p; no hairlines.
 - [ ] One focal point per frame; ≥ 40 % negative space; one accent colour; ≤ 2 typefaces.
 - [ ] Brand: exact name spelling, colours, fonts, logo clear space, URL right.
+- [ ] No two text layers overlap in any frame, especially during a morph or a layout change (read the scene-boundary strips).
+- [ ] Glosses and translations are right in context, chunk by chunk, not word by word ("tô falando sério" = "je parle sérieusement", never "tô = je suis"); a native check still open is a P1.
 - [ ] Spelling in every language on screen (read every text frame; OCR if available).
 - [ ] No generated-image artifacts (hands, garbled text, warping, faces drifting between shots).
 - [ ] Settled frames: once a camera move lands, no UI element, word or face is cut by the frame edge. Run `sh scripts/edge-check.sh` on the animatic too, not only the final; an unjudged FAIL blocks delivery. Write the landing framing of each move in the storyboard (what is fully in frame).
@@ -75,7 +77,7 @@ python scripts/beats.py cuts-from-storyboard public/music.wav     # each cut aga
 - [ ] No unintended black or frozen frames (the end hold is intended).
 - [ ] Loudness −14 LUFS integrated (±1), true peak ≤ −1 dBTP.
 - [ ] Each VO take measured: speech starts ~1 s into its scene and ends ≥ 0.5 s before it closes; words per second of speech between 2.1 and 2.9; a bad line is rewritten and regenerated, never sped up (higgsfield `measure_narration_takes.py`).
-- [ ] VO transcribed (whisper) and diffed against the script; drop words Whisper invents over final silence ("Thank you."); VO not buried under music.
+- [ ] VO transcribed (whisper) and diffed against the script; drop words Whisper invents over final silence ("Thank you."); VO not buried under music: render the `vo` and `music` stems and run `sh scripts/duck-check.sh out/vo.wav out/music.wav` (speech ≥ 10 dB above the music; 12 for an L2 line a learner must hear).
 - [ ] A/V sync within ±1 frame on hits; cuts on the beats or bars (`beats.py cuts-from-storyboard` lists each cut's offset in frames; on calm beds with an unreliable BPM, judge by phrase); the track's audible end on the end card (`beats.py fit`).
 - [ ] End card holds ≥ 2 s with CTA and URL.
 - [ ] Captions present on VO, synced, readable.
