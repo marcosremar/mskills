@@ -17,7 +17,9 @@ for f in "$@"; do
   lead=$(printf '%s\n' "$log" | awk '/silence_start: 0($|\.0)/{f=1} f&&/silence_end/{print $5; exit}')
   tail_start=$(printf '%s\n' "$log" | awk -v t="$total" '/silence_start/{s=$5} /silence_end/{e=$5} END{if (s>e || e>=t-0.05) print s}')
   speech=$(awk -v t="$total" -v l="${lead:-0}" -v s="${tail_start:-$total}" 'BEGIN{printf "%.2f", s-l}')
-  printf '%s\tfile %.2fs\tspeech %ss\tlead %ss\n' "$f" "$total" "$speech" "${lead:-0}"
+  txt="${f%.wav}.txt"; wps=""
+  [ -f "$txt" ] && wps=$(awk -v s="$speech" '{n+=NF} END{if (s>0) printf "\t%.2f words/s", n/s}' "$txt")
+  printf '%s\tfile %.2fs\tspeech %ss\tlead %ss%s\n' "$f" "$total" "$speech" "${lead:-0}" "$wps"
 done
 echo "words/s = words in the line / speech; over 2.9 rushed, under 2.1 slow: rewrite the line, never speed up the audio"
 echo "write the durations the film plays: sh scripts/vo-check.sh --json public/vo/*.wav > src/vo.json"

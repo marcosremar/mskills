@@ -61,6 +61,8 @@ Ask before the brief, in two rounds, with the AskUserQuestion tool when the harn
 3. **Headline position and text.** Left half (Recommended: the motion lives on the right) · Centred (motion only at the edges, ≤ 20 % opacity) · Top third; paste the headline so the clear zone is sized to it. Text in HTML over the video (Recommended: accessible, editable) · Text burned into the video.
 4. **Length.** 6 s · 8 s (Recommended) · 15 s.
 
+Brand or product films with no photos, footage or generated people: say before starting that emotion usually tops out around 5–6/10 without faces, and offer the substitutes: people drawn as a brand shape (one accent-coloured figure for the protagonist), a sound for the reaction (a laugh, a breath), a close-up of a hand or an object that changes state. Ask whether the user can supply a photo, footage or a voice to lift the ceiling.
+
 ## After the answers
 
 Write `brief.md` with the answers and every assumption, then go to the pipeline's step 1 gate. If an answer changes the family, run its Round 2 again.

@@ -1,11 +1,19 @@
-import { demo, FPS, frames, sceneStarts, totalFrames, visibleCut, type Scene } from "../src/storyboard";
+import * as boards from "../src/storyboard";
+import { FPS, frames, sceneStarts, totalFrames, visibleCut, type Scene, type VideoProps } from "../src/storyboard";
 
-const MAX_WPS = 2.9;
-const MIN_WPS = 2.1;
+const PACES: Record<string, [number, number]> = { default: [2.1, 2.9], brand: [1.1, 1.9], news: [2.6, 3.5], short: [2.1, 3.2] };
+const paceArg = process.argv.indexOf("--pace");
+const PACE = paceArg > 0 ? process.argv[paceArg + 1] : "default";
+if (!PACES[PACE]) throw new Error(`--pace must be one of ${Object.keys(PACES).join(", ")}`);
+const [MIN_WPS, MAX_WPS] = PACES[PACE];
 const problems: string[] = [];
 const warnings: string[] = [];
 const words = (t = "") => t.split(/\s+/).filter(Boolean).length;
-const scenes: Scene[] = demo.scenes;
+const boardArg = process.argv.indexOf("--board");
+const boardName = boardArg > 0 ? process.argv[boardArg + 1] : "demo";
+const board = (boards as unknown as Record<string, VideoProps | undefined>)[boardName];
+if (!board?.scenes) throw new Error(`no storyboard export named ${boardName} in src/storyboard.ts`);
+const scenes: Scene[] = board.scenes;
 const starts = sceneStarts(scenes);
 const total = totalFrames(scenes);
 const cuts = scenes.map((s, i) => (i === 0 ? 0 : visibleCut(s, starts[i])));
@@ -60,7 +68,7 @@ else {
   console.log(`turn window ${(cuts[turn] / FPS).toFixed(2)} ${(ends[turn] / FPS).toFixed(2)} (pass to scripts/arc-check.sh)`);
 }
 
-console.log(`${scenes.length} scenes, ${(total / FPS).toFixed(1)} s, ${vo} VO words (${(vo / (total / FPS)).toFixed(2)} words/s overall, target ${MIN_WPS}-2.5)`);
+console.log(`${scenes.length} scenes, ${(total / FPS).toFixed(1)} s, ${vo} VO words (${(vo / (total / FPS)).toFixed(2)} words/s overall, target ${MIN_WPS}-${MAX_WPS}, pace ${PACE})`);
 if (warnings.length) console.log(warnings.map((w) => `WARN ${w}`).join("\n"));
 console.log(problems.length ? problems.map((p) => `FAIL ${p}`).join("\n") : "ok");
 process.exit(problems.length ? 1 : 0);

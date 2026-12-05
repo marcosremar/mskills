@@ -20,6 +20,7 @@ Checked against Remotion 4.0.548 (2026-12-05). For any API detail, the official 
 | `src/Root.tsx` | `Landscape`, `Portrait`, `Square` compositions; duration from the scenes via `calculateMetadata` |
 | `scripts/check-storyboard.ts` | plan check before pixels: word rate, digits, seams, variety, pacing (run-up shorter than build), turn at 65–75 %; prints the turn window; `--json` prints the cut times |
 | `scripts/beats.py` | `fit <track> <s> <out.wav>` (start on a beat, drop whole bars from the middle, audible end within ±0.3 s); `cuts <music> <t…>` and `cuts-from-storyboard <music>` (offset of each cut to the nearest beat, in frames) |
+| `scripts/tts.py` | narration from `vo.tsv` (`<scene id>\t<text sent to the voice>`) with Kokoro: `public/vo/<id>.wav` plus `<id>.txt`, the exact text kept |
 | `scripts/vo-check.sh` | speech length and lead silence per take; `--json` writes `src/vo.json` |
 | `scripts/say-check.sh` | brand pronunciation: each spoken form through Kokoro (or `say`) and Whisper |
 | `scripts/check-mp4.sh` | stream, black and frozen frames, opening motion, dips at cuts, loudness, digital silence, level per tenth |
@@ -59,7 +60,15 @@ Audio: `--props='{"music":"music.wav","room":"room.wav"}'` (files in `public/`; 
 - Component libraries to borrow from (check licences): remotion-bits.dev, remocn.dev, snapcn.dev, onda.video, and Studio's Elements (`npx remotion elements use`, official `remotion-elements` skill).
 - Reference: Fireship "This video was made with code" (in the Remotion README).
 
+## Cut-downs and other boards
+
+Write each cut as its own export in `src/storyboard.ts` (`export const short: VideoProps = {...}`), register the format with `defaultProps={short}`, and check it by name: `npx tsx scripts/check-storyboard.ts --board short --pace short`, `python scripts/beats.py cuts-from-storyboard public/music.wav --board short`. A cut-down is re-edited from the master's scenes (new hook, fewer shots), never cropped from the master's render.
+
+Pace by family: `--pace default` 2.1–2.9 words/s (explainer, product), `brand` 1.1–1.9 (measured brand films read at 67–111 wpm), `news` 2.6–3.5 (155–206 wpm measured), `short` 2.1–3.2.
+
 ## Pitfalls
+
+- Inside a `Sequence` or `TransitionSeries.Sequence`, `useVideoConfig().durationInFrames` is that sequence's length (tested 2026-12-05); outside any sequence it is the whole film. A scene component rendered outside a sequence, or a helper that reads the composition's config, times its moves to the film and looks frozen.
 
 - 3D transforms inside transitions render unreliably; diagonal `clipPath` wipes leave slivers at the edges (buildatscale `promo-video`).
 - Load every font before frame 0, including fonts only later scenes use, or frame 0 draws a fallback (charlie947 `motion-effects`).

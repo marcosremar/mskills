@@ -89,15 +89,15 @@ def report_cuts(music, cuts):
         print(f"cut {t:6.2f} s  nearest beat {beats[k]:6.2f} s{downbeat}  offset {shift:+d} frames  -> {advice}")
 
 
-def storyboard_cuts():
-    out = subprocess.run(["npx", "tsx", "scripts/check-storyboard.ts", "--json"], check=True, capture_output=True, text=True).stdout
+def storyboard_cuts(extra=()):
+    out = subprocess.run(["npx", "tsx", "scripts/check-storyboard.ts", "--json", *extra], check=True, capture_output=True, text=True).stdout
     return json.loads(out.strip().splitlines()[-1])["cuts"]
 
 
 USAGE = """usage:
   beats.py fit <track> <seconds> <out.wav>
   beats.py cuts <music.wav> <t1> <t2> ...
-  beats.py cuts-from-storyboard <music.wav>"""
+  beats.py cuts-from-storyboard <music.wav> [--board <export>]"""
 
 if __name__ == "__main__":
     args = sys.argv[1:]
@@ -105,7 +105,7 @@ if __name__ == "__main__":
         fit(args[1], float(args[2]), args[3])
     elif len(args) >= 3 and args[0] == "cuts":
         report_cuts(args[1], [float(t) for t in args[2:]])
-    elif len(args) == 2 and args[0] == "cuts-from-storyboard":
-        report_cuts(args[1], storyboard_cuts())
+    elif len(args) >= 2 and args[0] == "cuts-from-storyboard":
+        report_cuts(args[1], storyboard_cuts(args[2:]))
     else:
         sys.exit(USAGE)
