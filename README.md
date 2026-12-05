@@ -5,6 +5,7 @@ Agent skills. Invoke one with `/mskills-<name>`.
 | Name | Command | Does |
 |---|---|---|
 | [missing-essentials](missing-essentials/SKILL.md) | `/mskills-missing-essentials` | Walks the code from the entry to the result, then implements only the missing essentials of the project or of one named feature |
+| [video](video/SKILL.md) | `/mskills-video` | Studio-grade institutional and product videos: brief, script and storyboard from film, advertising and multimedia-learning research, built and rendered with Remotion in 16:9, 9:16 and 1:1, reviewed against a studio checklist. Tuned first for ucast.me |
 | [bug-hunt](bug-hunt/SKILL.md) | `/mskills-bug-hunt` | Finds where bugs are likely (complexity, missing tests, risky structure), then writes a failing test for each suspected bug before reporting it; fixes only on request |
 
 ## Origin
@@ -27,6 +28,14 @@ ln -s /path/to/mskills/bug-hunt ~/.agents/skills/mskills-bug-hunt
 ln -s ~/.agents/skills/mskills-bug-hunt ~/.claude/skills/mskills-bug-hunt
 ln -s /path/to/mskills/bug-hunt/agents/swe-bug-assessor.md ~/.claude/agents/swe-bug-assessor.md
 ln -s /path/to/mskills/bug-hunt/agents/swe-bug-hunter.md ~/.claude/agents/swe-bug-hunter.md
+```
+
+video defers Remotion API details to Remotion's official skills; install them too:
+
+```bash
+ln -s /path/to/mskills/video ~/.agents/skills/mskills-video
+ln -s ~/.agents/skills/mskills-video ~/.claude/skills/mskills-video
+npx skills add remotion-dev/skills -g -y
 ```
 
 A session that is already open does not load a skill added after it started.
