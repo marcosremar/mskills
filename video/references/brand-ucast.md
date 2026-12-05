@@ -17,7 +17,7 @@ Read from https://ucast.me on 2026-12-05. Re-check the site before each video: c
 
 | Display | Spoken | State |
 |---|---|---|
-| ucast.me | ask the owner, per language | unknown |
+| ucast.me | English: send "you-cast dot me" to the TTS (Whisper hears it as "ucast.me"; tested 2026-12-05 with Kokoro af_heart via `say-check.sh`). Other languages: ask the owner | verified in English |
 | Spokenote | ask the owner | unknown |
 | Langwave | ask the owner | unknown |
 
