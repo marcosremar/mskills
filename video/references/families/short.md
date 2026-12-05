@@ -78,6 +78,10 @@ What the table says: every clip speaks and shows text within 1 s (Notion's type-
 
 ## 6. Cut-down from a master film
 
+Step 0, when the master was not built on the starter's storyboard: port the shots you keep into a new board (`export const short` in `src/storyboard.ts`, plate, focus, VO file, music level each), then cut from that board.
+
+Ending on the last shot instead of an end card: mark it `endHold: true`, land the name on it, and freeze grain and drift for the last 2 s so the hold is completely still.
+
 1. **Master once, at 16:9 or 9:16, with the cuts in mind:** each story beat a self-contained shot of 3–8 s, the VO one file per scene, captions from the script (SKILL.md § Video families).
 2. **Pick the moment:** the shot with the payoff (the subtitle appearing, the smile), not the opening. 15 s = that payoff + one shot of the pain before it; 30 s = pain, product, payoff. Cut everything before the moment that works (Descript, descript.com/blog/article/edit-short-form-video) [vendor].
 3. **Re-hook:** a new frame 0 line written for the cut, on screen and spoken (record a 2 s VO pickup; do not reuse the master's slow opening line).

@@ -34,7 +34,7 @@ scenes.forEach((s, i) => {
   if (frames(s) > 4 * FPS && !s.vo && !s.text && !s.caption && s.kind !== "end") problems.push(`${s.id}: over 4 s with no VO or on-screen text; check something new happens`);
 });
 const end = scenes[scenes.length - 1];
-if (!end || end.kind !== "end" || end.seconds < 2.5) problems.push("end card missing or under 2.5 s");
+if (!end || (end.kind !== "end" && !end.endHold) || end.seconds < 2.5) problems.push("end card missing or under 2.5 s (a short may end on its last shot with endHold: true and the name on it)");
 const vo = scenes.reduce((a, s) => a + words(s.vo), 0);
 const seams = scenes.slice(1).map((s) => s.seam ?? "left");
 const lateral = new Set(seams.filter((s) => s !== "push" && s !== "pull" && s !== "cut"));

@@ -16,6 +16,7 @@ type Common = {
   enter?: "enter" | "append" | "swap" | "hold";
   payoff?: string;
   cause?: string;
+  endHold?: boolean;
   voAt?: number;
   music?: number;
   room?: number;
