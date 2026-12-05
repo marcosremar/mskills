@@ -4,20 +4,26 @@ Ask before the brief, in two rounds, with the AskUserQuestion tool when the harn
 
 ## Round 1: always
 
-1. **Family.** What is the video for?
+1. **Type of video (family).** Which kind of video is it? Show the types inside each option.
    - Brand: who we are, a manifesto (60–120 s)
    - Product: explain, launch or demo one product or feature (30–90 s)
    - News: an AI or tech news explainer for YouTube (3–12 min)
    - Short social: a Reel, TikTok, Short or LinkedIn clip (15–60 s, 9:16)
    - Loop: a site hero or opener, no voice (6–15 s)
-2. **Audience and the one sentence.** Who watches, and what should they repeat afterwards? (Free text; offer two drafts from the brand file.)
-3. **Language(s).** One version, or one script per language (pt, fr, en)? Each language is its own script, not a translation (`story.md`).
-4. **Quality target (the review loop).** The independent reviewer scores every cut from 0 to 10 (`reviewer.md`); we fix and re-review until the average reaches the target. Which target?
+2. **References.** Do you have videos you like for this one (links, files, or names of channels or brands)? Say what you like in each (pace, look, voice, music, humour).
+   - Yes: I'll paste links or files (Recommended)
+   - No: you pick 2–3 from the family guide's measured table and show them first
+   - Only a look or a mood (describe it)
+
+   For each reference given: fetch it (`yt-dlp --skip-download --write-info-json --write-auto-subs`, then ≤ 480p), measure length, shot count and mean shot length, words per minute, where the turn falls, when the brand first appears, and look at a contact sheet. Write in `brief.md` what to borrow (grammar, pace, structure) and what not to copy (their footage, music, characters, script). Never copy a reference shot for shot.
+3. **Audience and the one sentence.** Who watches, and what should they repeat afterwards? (Free text; offer two drafts from the brand file.)
+4. **Language(s).** One version, or one script per language (pt, fr, en)? Each language is its own script, not a translation (`story.md`).
+5. **Quality target (the review loop).** The independent reviewer scores every cut from 0 to 10 (`reviewer.md`); we fix and re-review until the average reaches the target. Which target?
    - **6, clean:** correct, legible, on brand, no errors; reads as a good template. 1 review round, ~1–2 h. For internal use, tests, drafts.
    - **7, professional** (Recommended): a clear story with a visible turn, a mix with an arc, varied seams, every platform rule met; what a good agency delivers. 2 rounds, ~half a day.
    - **8, studio:** someone feels something; the pictures show the fall and the reaction, music and cuts on the beat, nothing to fix at a glance. 3 rounds, ~1 day; usually needs new pictures (generated or recorded).
    - **9, award level:** an original idea carried by every shot, flawless craft; could enter a Motion Awards or D&AD shortlist. 4+ rounds, several days, custom illustration or footage and a human voice; not reachable with reused plates and TTS.
-5. **Pictures.** What do we have?
+6. **Pictures.** What do we have?
    - Rebuilt UI and type only, in code (fastest, no images needed) (Recommended for product, loop, news)
    - Existing images or a video to rebuild from (`plates.md`)
    - New illustrations generated in the cloud (cost per image, `plates.md` § 6)
