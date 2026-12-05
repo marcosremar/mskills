@@ -18,12 +18,74 @@ Revideo and Motion Canvas: not recommended (Revideo looks inactive).
 
 ## Narration
 
-| Option | Notes |
-|---|---|
-| macOS `say -v <voice> -o vo.aiff "text"` | scratch VO for the animatic only |
-| Kokoro-82M (local, Apache-2.0) | `pip install "kokoro>=0.9.4" soundfile`; voices by language code (`p` pt-BR, `f` fr, `e` es, `a`/`b` en); no style prompt, control by voice, speed, punctuation; fr/es need `espeak-ng` |
-| OpenAI `gpt-4o-mini-tts` | `instructions` field for direction ("conversational, warm, mid-pace, not an announcer"); A/B snapshots, instruction-following varies [unverified] |
-| ElevenLabs v3 | bracket tags (`[warmly]`, `[pause]`); Creative/Natural stability follows direction better; commercial use on paid plans only |
+A flat read sinks a brand film: on the ucast.me event film (2026-12-05) Kokoro scored 4/10 for voice performance. Kokoro has no direction input; pick a model you can direct, write the direction down in `script.md`, and treat the read as a performance with takes.
+
+### Direction that works on any model
+
+- One style line for the whole film (who speaks, to whom, register), then one line per act (how it changes). Models follow emotion words better than stage directions about timing.
+- Put pauses in the text and the timeline, not in the instruction: a full stop for a beat, "…" for a longer one, a separate file per line when the gap matters. On Qwen3-TTS an instruction asking for "a short pause" and "slightly hushed" slowed the whole line to 0.87 words/s (below).
+- One change per take; keep the seed or voice fixed while you change the direction.
+- The agent cannot hear prosody: generate 2–3 takes per key line, run `vo-check.sh`, and let the user pick at the animatic gate. Never claim a take sounds better.
+
+Direction for the ucast.me event film (warm brand narration, fall then rise):
+
+```
+Style (whole film): A warm, close storyteller in her thirties, talking to one person, not to an audience. Natural conversational pace, mid-low pitch, a smile you can hear but never a sales lift. Sentence ends settle down, they do not go up.
+Setup: curious and light, like recalling a good day.
+Fall ("Then, the break. Polite smiles. No common language."): quieter, a touch of awkward sympathy; a small dry note on "Polite smiles"; "No common language" lands soft and low, like admitting something.
+Turn ("And everyone understands."): relief opening up; warmer and a little brighter, never excited.
+End card: settled, simple, confident; say "you cast dot me" as separate words.
+```
+
+### Local and open (Apple silicon)
+
+| Model | Direction | Licence | Notes |
+|---|---|---|---|
+| Kokoro-82M | none; voice, `speed`, punctuation; misaki `[word](/phonemes/)` for pronunciation | Apache-2.0 | `pip install "kokoro>=0.9.4" soundfile`; fast; fr/es need `espeak-ng`. Tricks: speed 0.92–1.0 (0.86 read slow and flat on the event film), one call per sentence with silences placed in the timeline, exclamation and question marks lift pitch; stress markup `[word](+1)` [unverified] |
+| Qwen3-TTS 12Hz CustomVoice 0.6B / 1.7B (mlx-audio) | natural-language `instruct` ("Very happy and excited."); VoiceDesign 1.7B builds a voice from a description | Apache-2.0 | `pip install -U mlx-audio`; `load_model("mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit").generate_custom_voice(text=…, speaker="Ryan", language="English", instruct=…)`; English speakers Ryan, Aiden; 0.6B 8-bit is ~2 GB, 1.7B 8-bit ~3 GB |
+| Kyutai Pocket TTS | by the voice prompt only: clone a 5–10 s reference read in the wanted mood (`--voice ref.wav`); `--temperature` | CC-BY-4.0 (credit Kyutai) | `pip install pocket-tts`; `pocket-tts generate --text … --output-path vo.wav`; CPU, English plus fr/es/pt/de/it voices |
+| Chatterbox (Resemble AI) | `exaggeration` 0–1+ and `cfg_weight` (expressive: exaggeration ≥ 0.7, cfg_weight ~0.3); Turbo: tags `[laugh]`, `[chuckle]`, `[cough]`, no exaggeration | MIT; Perth watermark in every file | retired August 2026, unmaintained; original weights ~3.2 GB, Turbo ~3 GB; `device="mps"` |
+| Dia 1.6B (Nari Labs) | dialogue `[S1]`/`[S2]` and nonverbals in the text | Apache-2.0 | in mlx-audio (`mlx-community/Dia-1.6B-fp16`); made for two-voice dialogue, not narration |
+| Sesame CSM-1B | none beyond context audio | Apache-2.0 | in mlx-audio (`mlx-community/csm-1b`); conversational |
+| Orpheus 3B (Canopy Labs) | inline tags `<laugh>`, `<sigh>` [unverified] | Apache-2.0 | not listed in mlx-audio; Mac run [unverified] |
+| Kyutai TTS 1.6B en/fr | voice prompt | CC-BY-4.0 | streaming; Mac run [unverified] |
+| F5-TTS | voice prompt | weights CC-BY-NC-4.0 | non-commercial: do not use for a brand film |
+
+Tried here, 2026-12-05, MacBook (Apple silicon), line "Then, the break. Polite smiles. No common language.", files in the session scratchpad `tools/`:
+- Pocket TTS, built-in voice `alba`, `--temperature 0.3`: ran; 4.3 s wall per call once loaded (39 s on the first call), 4.36 s take, Whisper transcript exact, ~2.05 words/s of speech. With "Then… the break." and `--temperature 0.6`: a ~0.5 s pause after "Then", ~1.6 words/s.
+- Qwen3-TTS 0.6B CustomVoice 8-bit, speaker Ryan, instruct "Warm, intimate storyteller, slightly hushed; let a little awkwardness show on 'Polite smiles', and land 'No common language' softly, with a short pause before it.": ran; 58 s first load (download), 16.9 s to generate; 10.16 s take, transcript exact, but ~0.87 words/s: far too slow. Retry with emotion-only wording and no pause request [not tried].
+- Quality by ear: not judged.
+
+Local pick for warm narration: **Qwen3-TTS CustomVoice 1.7B** through mlx-audio, an Apache-2.0 open model that takes plain-language direction (Ming-3.0 TTS, Higgs Audio v3 and Fish Audio Drama 3 in mlx-audio also take cues; untried), with the style block above as `instruct` minus timing words; fall back to Pocket TTS with a reference clip read warmly by a person who consents (credit Kyutai, CC-BY-4.0).
+
+### Paid
+
+| Service | Direction | Commercial terms | Price |
+|---|---|---|---|
+| ElevenLabs `eleven_v4` / `eleven_v3` | audio tags in the text (`[sighs]`, `[whispers]`, `[curious]`, `[excited]`, `[laughs]`…); no SSML breaks, use "…" and structure; stability presets Creative/Natural/Robust [unverified on current docs] | paid plan: commercial use, indefinitely; free plan: non-commercial and must credit "elevenlabs.io" | $0.08 per 1K characters (~$0.08/min); Flash/Turbo $0.04 |
+| Google Gemini TTS `gemini-3.8-flash-tts` (`-lite` cheaper) | `speech_metadata.style` per turn ("warm and gentle") + inline `<short pause>`, `<sigh>`, `<laugh>`; text is read verbatim, no directions in it; voices Sulafat (warm), Achird (friendly), Vindemiatrix (gentle) | Gemini API terms: Google does not claim ownership; paid tier for EEA/UK/CH apps | $9 per 1M audio tokens, 25 tokens/s (~$0.0135/min) until 2026-12-31, then $18/M (~$0.027/min) |
+| OpenAI `gpt-4o-mini-tts` | `instructions` field; voices `marin`, `cedar` best | you own Output; must disclose the voice is AI | $12 per 1M audio tokens; **shuts down 2027-01-06**, the named successor `gpt-realtime-2.1-mini` does not serve `/v1/audio/speech`: do not start new work on it |
+| Hume Octave | `description` acting instructions (Octave 1 only), `speed`, `trailing_silence` | — | Hume announced the TTS API sunset on 2026-11-13 [unverified]; check before use |
+
+Paid pick for warm narration: **ElevenLabs `eleven_v4`** (paid plan for the commercial licence), one warm Voice Library voice, the tags below; runner-up Gemini 3.8 Flash TTS with the style block, about 6× cheaper.
+
+```bash
+curl -s -X POST "https://api.elevenlabs.io/v1/text-to-speech/$VOICE_ID?output_format=pcm_24000" \
+  -H "xi-api-key: $ELEVENLABS_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model_id":"eleven_v4","text":"[sighs] Then… the break. Polite smiles. No common language."}' > s05.pcm
+curl -s -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+  -H "x-goog-api-key: $GEMINI_API_KEY" -H "Content-Type: application/json" -d '{
+  "model":"gemini-3.8-flash-tts",
+  "input":[{"type":"user_input","content":[{"type":"text","text":"Then, the break. <short pause> Polite smiles. No common language.",
+    "annotations":[{"type":"speech_metadata","style":"warm, close storyteller; quieter, a touch of awkward sympathy; last words soft and low"}]}]}],
+  "response_format":{"type":"audio"},"generation_config":{"speech_config":[{"voice":"Sulafat"}]}}' > s05.json
+```
+
+`pcm_24000` is raw 16-bit mono: `ffmpeg -f s16le -ar 24000 -ac 1 -i s05.pcm s05.wav`. Gemini returns a base64 WAV in the output step (decode with `jq` + `base64 --decode`).
+
+Sources, checked 2026-12-05: huggingface.co model cards (hexgrad/Kokoro-82M, kyutai/pocket-tts, kyutai/tts-1.6b-en_fr, SWivid/F5-TTS, canopylabs/orpheus-3b-0.1-ft, nari-labs/Dia-1.6B, sesame/csm-1b, ResembleAI/chatterbox, Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice); github.com/Blaizzy/mlx-audio (README, qwen3_tts README); github.com/resemble-ai/chatterbox (README); github.com/hexgrad/misaki; elevenlabs.io/docs/overview/models, /docs/overview/capabilities/text-to-speech/best-practices, elevenlabs.io/pricing/api, elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform; aistudio.google.com/docs/speech-generation; cloud.google.com/text-to-speech/pricing; developers.openai.com/api/docs/guides/text-to-speech, /docs/deprecations, /api/docs/models/gpt-4o-mini-tts; dev.hume.ai/docs/text-to-speech-tts/acting-instructions.
+
+### Measure every take
 
 Record one file per scene (`public/vo/<scene>.wav`) and run `sh scripts/vo-check.sh public/vo/*.wav`: it prints the speech length without the silences. Set each scene's `seconds` to lead-in (~1 s) + speech + ≥ 0.5 s, except for deliberate J/L cuts. Words per second of speech over 2.9 is rushed, under 2.1 slow: rewrite the line and regenerate (at most 3 tries per line), never time-stretch. Send the spoken form of brand terms to the voice, not the display form.
 
@@ -53,6 +115,6 @@ Free, scriptable: Kevin MacLeod / Incompetech, CC BY 4.0, direct MP3 at `https:/
 - Use generated footage only for abstract or environmental B-roll, textures and short transitions. Avoid generated faces, crowds, hands, text, logos, packaging, liquids and shots over ~8 s: viewers read them as fake, and "AI-made" itself is a reputational risk for a brand (Coca-Cola 2024 and 2025 holiday ads).
 - Type, logo and UI always go in Remotion, never in generated pixels.
 - Directing a generated shot: one camera move chosen for what it says (push in = tension, pull out = reveal, orbit = display, crane up = ending); action with a cause and a reaction ("holds still 1 s, then…"); chain the last frame into the next shot only for continuous action; one model for the whole sequence; draft every shot cheaply before paying for finals; fix a bad clip from its source, not by rerolling (layer `layer-video-direction`, `layer-video-continuity`, `layer-video-fixes`).
-- Consistency: 1–3 locked reference images, one model version, fixed seed and style block, logged per shot; one grade over all shots.
+- Consistency: 1–3 locked reference images, one model version, fixed seed and style block, logged per shot; one grade over all shots. New stills of an existing cast: `plates.md` § 6.
 - Options: Google Gemini Omni Flash / Veo 3.1 (SynthID watermark), Runway Gen-4 (References for consistent characters), Luma Ray3 and Kling (commercial on paid plans), FLUX via BFL API (commercial rights on API output). Sora's API was shut down in Sep 2026.
 - Real footage under open licences: Blender Foundation films (CC BY), with credit.

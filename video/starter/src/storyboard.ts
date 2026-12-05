@@ -1,25 +1,61 @@
 import type { Seam } from "./seams";
+import voJson from "./vo.json";
 
-export type Scene = { seam?: Seam } & (
-  | { id: string; kind: "title"; seconds: number; kicker: string; headline: string; vo?: string }
-  | { id: string; kind: "point"; seconds: number; headline: string; keywords: string[]; vo?: string }
-  | { id: string; kind: "screen"; seconds: number; headline: string; image: string; label?: string; vo?: string }
-  | { id: string; kind: "end"; seconds: number; cta: string; url: string; vo?: string }
-);
+export type Move = { from: [number, number, number]; to: [number, number, number]; hold?: number };
+export type Grade = "neutral" | "cold" | "tense" | "warm";
+export type Stems = "mix" | "music" | "vo" | "room";
+
+type Common = {
+  id: string;
+  seconds: number;
+  seam?: Seam;
+  vo?: string;
+  caption?: string;
+  voAt?: number;
+  music?: number;
+  room?: number;
+  turn?: boolean;
+};
+
+export type Scene = Common &
+  (
+    | { kind: "title"; kicker: string; headline: string }
+    | { kind: "point"; headline: string; keywords: string[] }
+    | { kind: "screen"; headline: string; image: string; label?: string }
+    | { kind: "plate"; image: string; move: Move; grade?: Grade; overlay?: string }
+    | { kind: "end"; cta: string; url: string }
+  );
 
 export type VideoProps = {
   scenes: Scene[];
   captions: boolean;
-  voiceover?: string;
   music?: string;
+  room?: string;
+  stems?: Stems;
 };
 
 export const FPS = 30;
 export const TRANSITION_FRAMES = 18;
+export const VO_DELAY = 12;
+export const DEFAULT_MUSIC = 0.3;
+export const DEFAULT_ROOM = 0.2;
 
-export const totalFrames = (scenes: Scene[]) =>
-  scenes.reduce((sum, s) => sum + Math.round(s.seconds * FPS), 0) -
-  TRANSITION_FRAMES * scenes.slice(1).filter((s) => s.seam !== "cut").length;
+export const voSeconds: Record<string, number> = voJson;
+
+export const frames = (s: Scene) => Math.round(s.seconds * FPS);
+
+export const sceneStarts = (scenes: Scene[]) =>
+  scenes.reduce<number[]>((acc, s, i) => {
+    acc.push(i === 0 ? 0 : acc[i - 1] + frames(scenes[i - 1]) - (s.seam === "cut" ? 0 : TRANSITION_FRAMES));
+    return acc;
+  }, []);
+
+export const totalFrames = (scenes: Scene[]) => {
+  const starts = sceneStarts(scenes);
+  return starts[starts.length - 1] + frames(scenes[scenes.length - 1]);
+};
+
+export const visibleCut = (s: Scene, start: number) => start + (s.seam === "cut" ? 0 : TRANSITION_FRAMES / 2);
 
 export const demo: VideoProps = {
   captions: true,
@@ -28,6 +64,7 @@ export const demo: VideoProps = {
       id: "hook",
       kind: "title",
       seconds: 4,
+      music: 0.2,
       kicker: "ucast.me",
       headline: "Speech, written and translated.",
       vo: "You talk. Everyone reads it.",
@@ -37,6 +74,8 @@ export const demo: VideoProps = {
       kind: "point",
       seam: "left",
       seconds: 5,
+      music: 0.1,
+      room: 0.5,
       headline: "Half the room misses the talk",
       keywords: ["Other language", "Bad audio", "No subtitles"],
       vo: "In every talk, part of the room never follows.",
@@ -46,16 +85,33 @@ export const demo: VideoProps = {
       kind: "screen",
       seam: "left",
       seconds: 5,
+      music: 0.15,
       headline: "Subtitles on the big screen and on every phone",
       image: "screen.png",
       label: "ucast.me Live",
       vo: "The translated subtitle, on the big screen and on every phone.",
     },
     {
+      id: "room",
+      kind: "plate",
+      seam: "cut",
+      seconds: 4.5,
+      image: "plates/demo.jpg",
+      grade: "warm",
+      turn: true,
+      music: 0.8,
+      room: 0.3,
+      overlay: "subtitle",
+      move: { from: [1.6, 50, 32], to: [1.0, 50, 40], hold: 0.25 },
+      vo: "Now the whole room reads along.",
+    },
+    {
       id: "end",
       kind: "end",
       seam: "pull",
       seconds: 4,
+      music: 0.4,
+      room: 0,
       cta: "Try it for 7 days",
       url: "ucast.me",
       vo: "Try it free for seven days at ucast.me.",

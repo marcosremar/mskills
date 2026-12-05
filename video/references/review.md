@@ -64,6 +64,9 @@ Make three sheets (HyperFrames `references/review.md`): each scene's start and m
 ```bash
 sh scripts/check-mp4.sh out.mp4      # stream, black and frozen frames, opening motion, loudness
 sh scripts/vo-check.sh public/vo/*.wav   # measured speech length and lead silence per take
+sh scripts/arc-check.sh out/music.wav <turn start> <turn end>   # arc on the music stem
+sh scripts/edge-check.sh out.mp4     # OCR at scene changes and every 2 s; words touching the outer 1.5 %
+python scripts/beats.py cuts-from-storyboard public/music.wav     # each cut against the nearest beat
 ```
 
 - [ ] Size, fps, codec, bt709, duration as briefed.
@@ -71,13 +74,15 @@ sh scripts/vo-check.sh public/vo/*.wav   # measured speech length and lead silen
 - [ ] Loudness −14 LUFS integrated (±1), true peak ≤ −1 dBTP.
 - [ ] Each VO take measured: speech starts ~1 s into its scene and ends ≥ 0.5 s before it closes; words per second of speech between 2.1 and 2.9; a bad line is rewritten and regenerated, never sped up (higgsfield `measure_narration_takes.py`).
 - [ ] VO transcribed (whisper) and diffed against the script; drop words Whisper invents over final silence ("Thank you."); VO not buried under music.
-- [ ] A/V sync within ±1 frame on hits; cuts on the bars.
+- [ ] A/V sync within ±1 frame on hits; cuts on the beats or bars (`beats.py cuts-from-storyboard` lists each cut's offset in frames; on calm beds with an unreliable BPM, judge by phrase); the track's audible end on the end card (`beats.py fit`).
 - [ ] End card holds ≥ 2 s with CTA and URL.
 - [ ] Captions present on VO, synced, readable.
-- [ ] Emotional arc: energy (motion, loudness, cut rate) rises to a peak near the turn or reveal and resolves at the end. Measured: `check-mp4.sh` prints the mean level per tenth of the film; the turn window must be the loudest outside the end card, and the gap just before it at least 4 dB above the setup's gaps.
+- [ ] Emotional arc: energy (motion, loudness, cut rate) rises to a peak near the turn or reveal and resolves at the end. Measured on the music, not the mix (VO and room tone flatten the mix): render the music stem (`--codec=wav --props='{"music":"music.wav","stems":"music"}'`) and `arc-check.sh` must pass, the turn window (printed by `check-storyboard.ts`) ≥ 4 dB above the mean of the first 40 %. `check-mp4.sh` still prints the mix level per tenth for the overall shape.
+- [ ] Pacing: shots in the run-up (70–85 %) shorter on average than in the build (20–60 %) (`check-storyboard.ts` warns; Cutting, DeLong & Nothelfer 2010).
 - [ ] No digital silence (below −60 dBFS) anywhere except the very end: silence plays as a dropout; a quiet beat keeps room tone.
 - [ ] No dip to black at the cuts (`check-mp4.sh` flags frames whose luma falls under 40 % of their neighbours).
-- [ ] Brand terms said right: Whisper the VO and compare each term's spoken form; test 3–4 spellings of the spoken form and keep the one transcribed as separate words.
+- [ ] No clipped text in any format: `edge-check.sh` on every render; open each flagged frame. A flag on a seam frame (blurred, mid-move) is the seam carrying the text out, not a clip; a flag on a settled frame is a P0. OCR misses stylized and tiny text, so a pass is not proof: the 360 px sheet still gets looked at.
+- [ ] Brand terms said right: Whisper the VO and compare each term's spoken form; `sh scripts/say-check.sh <term> <form1> … <form4>` synthesizes each spelling and prints what Whisper heard; keep the one heard as the intended words. Whisper cannot spell an unknown brand ("ucast.me" may come back as "UCast, me" or "Ucasme"), so this checks the sound, not the spelling.
 
 ## Credits
 

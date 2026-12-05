@@ -8,18 +8,31 @@ Checked against Remotion 4.0.548 (2026-12-05). For any API detail, the official 
 |---|---|
 | `src/brand.ts` | colours, fonts, name, URL |
 | `src/motion.ts` | easing curves, durations, stagger (the motion language) |
-| `src/storyboard.ts` | scene types, `demo` storyboard, `FPS`, `TRANSITION_FRAMES`, `totalFrames` |
+| `src/storyboard.ts` | scene types, `demo` storyboard, `FPS`, `TRANSITION_FRAMES`, `VO_DELAY`, `sceneStarts`, `totalFrames`, `visibleCut`; reads `src/vo.json` |
 | `src/scenes.tsx` | `TitleScene`, `PointScene`, `ScreenScene`, `EndScene`, `Caption`; backdrop glow, vignette, grain, camera push, masked word reveal |
-| `src/Video.tsx` | `TransitionSeries` over the scenes with each scene's `seam`, optional `voiceover` and `music` (music at 0.12 under VO) |
-| `src/seams.tsx` | velocity-matched seams as presentations: `left`/`right`/`up`/`down` (cut the curve), `push` (zoom-through), `pull` (inverse) |
+| `src/plate.tsx` | `PlateScene`: a still image on a 1920×1080 canvas with an eased camera move, slow drift, per-act grade, vignette, grain and an overlay slot |
+| `src/overlays.tsx` | overlay components by name, drawn on the plate's canvas (so they track the camera move); the demo's `subtitle` types words onto the projector screen |
+| `src/mix.ts` | `musicAt`, `roomAt`: volume automation from each scene's `music` and `room`, ramps at seams, a swell into the `turn` scene, fade at the end |
+| `src/vo.json` | seconds per VO file, `{ "<scene id>": seconds }`, written by `sh scripts/vo-check.sh --json public/vo/*.wav > src/vo.json` |
+| `src/Video.tsx` | `TransitionSeries` over the scenes; per-scene VO from `public/vo/<id>.wav` at `voAt`; `music` and `room` files with automation; `stems` |
+| `src/seams.tsx` | velocity-matched seams as presentations: `left`/`right`/`up`/`down` (cut the curve), `push` (zoom-through), `pull` (inverse), `cut` |
 | `src/Camera.tsx` | camera over a world bigger than the frame: `shots` of `{at, x, y, zoom}`, eased, zoom in log space |
-| `scripts/check-storyboard.ts` | plan check before pixels (`npx tsx scripts/check-storyboard.ts`) |
-| `scripts/check-mp4.sh`, `scripts/vo-check.sh` | MP4 and narration checks (ffmpeg) |
-| `scripts/master.sh` | two-pass loudnorm to −14 LUFS / −1.5 dBTP, video stream copied |
 | `src/Root.tsx` | `Landscape`, `Portrait`, `Square` compositions; duration from the scenes via `calculateMetadata` |
-| `public/logo.svg`, `public/screen.png`, `public/grain.png` | ucast.me logo, placeholder product screen, grain tile (shifted per frame, cheaper than an SVG filter) |
+| `scripts/check-storyboard.ts` | plan check before pixels: word rate, digits, seams, variety, pacing (run-up shorter than build), turn at 65–75 %; prints the turn window; `--json` prints the cut times |
+| `scripts/beats.py` | `fit <track> <s> <out.wav>` (start on a beat, drop whole bars from the middle, audible end within ±0.3 s); `cuts <music> <t…>` and `cuts-from-storyboard <music>` (offset of each cut to the nearest beat, in frames) |
+| `scripts/vo-check.sh` | speech length and lead silence per take; `--json` writes `src/vo.json` |
+| `scripts/say-check.sh` | brand pronunciation: each spoken form through Kokoro (or `say`) and Whisper |
+| `scripts/check-mp4.sh` | stream, black and frozen frames, opening motion, dips at cuts, loudness, digital silence, level per tenth |
+| `scripts/arc-check.sh` | the arc on the music stem: turn window ≥ 4 dB above the first 40 % |
+| `scripts/edge-check.sh`, `scripts/ocr-vision.swift` | OCR of frames at each scene change and every 2 s; flags words touching the outer 1.5 % |
+| `scripts/master.sh` | two-pass loudnorm to −14 LUFS / −1.5 dBTP, video stream copied |
+| `public/logo.svg`, `public/screen.png`, `public/grain.png`, `public/plates/demo.jpg` | ucast.me logo, placeholder product screen, grain tile (shifted per frame, cheaper than an SVG filter), placeholder plate (a projector screen in a dark room, made with ffmpeg) |
 
-Scene kinds: `title` (kicker + headline), `point` (headline + keyword chips), `screen` (headline + product image, label), `end` (logo + CTA + URL). Add a kind by adding a union member in `storyboard.ts` and a case in `Video.tsx`. The starter is the baseline, not the ceiling: a studio film needs scenes built for its idea (rebuilt UI, people, a metaphor), using the same tokens.
+Scene kinds: `title` (kicker + headline), `point` (headline + keyword chips), `screen` (headline + product image, label), `plate` (still image + camera move + grade + overlay), `end` (logo + CTA + URL). Every scene also takes `vo` (text, the caption unless `caption` is set), `voAt` (VO start frame inside the scene, default 12), `music` and `room` (0–1, defaults 0.3 and 0.2) and `turn` (one scene: the music swells into it over the 45 frames before it).
+
+A plate: `{ kind: "plate", image: "plates/x.jpg", move: { from: [scale, x%, y%], to: [scale, x%, y%], hold?: 0–1 }, grade?: "neutral" | "cold" | "tense" | "warm", overlay?: "<name in overlays.tsx>" }`. Without `hold` the move is linear (a constant drift); with `hold` it waits that share of the shot, then eases (a reveal: start close on a detail, pull out). Plates are 16:9; Portrait shows only their middle third, so a plate whose subject or overlay is wide needs its own portrait plate. Grade by act (setup `neutral`, fall `cold`, tension `tense`, payoff `warm`), never per shot.
+
+Audio: `--props='{"music":"music.wav","room":"room.wav"}'` (files in `public/`; the room tone loops). VO files are `public/vo/<scene id>.wav` and play only for the ids in `src/vo.json`; captions follow the VO length when it is known. `stems` (`mix`, `music`, `vo`, `room`) renders one layer alone. Add a kind by adding a union member in `storyboard.ts` and a case in `Video.tsx`. The starter is the baseline, not the ceiling: a studio film needs scenes built for its idea (rebuilt UI, people, a metaphor), using the same tokens.
 
 ## Code rules (from the official skill)
 
@@ -52,6 +65,7 @@ Scene kinds: `title` (kicker + headline), `point` (headline + keyword chips), `s
 - A scene's own entrances play during the seam that brings it in: keep them in the seam's direction or start them after the seam.
 - A camera zoom must keep the text being read inside the frame; zoom the product, not the headline.
 
+- A `<Audio loop>` with a volume callback needs `loopVolumeCurveBehavior="extend"`, or the curve restarts on every loop.
 - On macOS, Chrome headless cannot read its own files under `~/Documents` (TCC): every render dies with "icudtl.dat not found" / "browser has disconnected". Keep projects outside `~/Documents`, or pass `--browser-executable=<a chrome-headless-shell outside it>`.
 - The seams must never lower opacity over the black background: that is a dip to black on every cut. `seams.tsx` keeps full opacity and scales lateral moves up so no edge shows.
 
@@ -67,7 +81,18 @@ npx remotion render Landscape out/landscape.mp4 --color-space=bt709 --crf=16 --x
 npx remotion render Portrait  out/portrait.mp4  --color-space=bt709 --crf=16
 npx remotion render Landscape out/master.mov --codec=prores --prores-profile=hq
 npx remotion render Landscape out/x.mp4 --props=./props.json
+npx remotion render Landscape out/music.wav --codec=wav --props='{"music":"music.wav","stems":"music"}'   # music stem for arc-check
+sh scripts/check-mp4.sh out/landscape.mp4
+sh scripts/arc-check.sh out/music.wav 12.8 17.0          # turn window from check-storyboard
+sh scripts/edge-check.sh out/portrait.mp4               # clipped text; run on every format
+python scripts/beats.py fit music-source.mp3 20.7 public/music.wav
+python scripts/beats.py cuts-from-storyboard public/music.wav
+sh scripts/vo-check.sh --json public/vo/*.wav > src/vo.json
+KOKORO_PY=.venv/bin/python sh scripts/say-check.sh ucast.me "ucast.me" "you cast me" "you-cast dot me"
 ```
+
+- Input props merge over `defaultProps`, so `--props` can set only `music`, `room` or `stems`.
+- `--codec=wav` renders audio only (16-bit PCM). Remotion still walks every frame, so a stem takes about as long as a render.
 
 - Always pass the composition id (a non-interactive terminal fails without it).
 - `--color-space=bt709` avoids washed-out colour (default becomes bt709 in Remotion 5).

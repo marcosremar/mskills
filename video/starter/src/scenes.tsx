@@ -5,11 +5,11 @@ import { AbsoluteFill, Img, interpolate, random, staticFile, useCurrentFrame, us
 import { brand } from "./brand";
 import { dur, ease, stagger } from "./motion";
 
-const sans = loadSans("normal", { weights: ["400", "700"], subsets: ["latin"] }).fontFamily;
-const mono = loadMono("normal", { weights: ["400"], subsets: ["latin"] }).fontFamily;
-const c = brand.colors;
+export const sans = loadSans("normal", { weights: ["400", "700"], subsets: ["latin"] }).fontFamily;
+export const mono = loadMono("normal", { weights: ["400"], subsets: ["latin"] }).fontFamily;
+export const c = brand.colors;
 
-const useUnit = () => {
+export const useUnit = () => {
   const { width, height } = useVideoConfig();
   return Math.min(width, height) / 1080;
 };
@@ -19,7 +19,7 @@ const usePortrait = () => {
   return height > width;
 };
 
-const useProgress = (delay: number, length: number = dur.medium) => {
+export const useProgress = (delay: number, length: number = dur.medium) => {
   const frame = useCurrentFrame();
   return interpolate(frame, [delay, delay + length], [0, 1], {
     easing: ease.enter,
@@ -55,7 +55,7 @@ const Headline = ({ text, size = 96, delay = 0, accent }: { text: string; size?:
   );
 };
 
-const Grain = () => {
+export const Grain = () => {
   const frame = useCurrentFrame();
   const shift = random(`grain-${Math.floor(frame / 2)}`) * 256;
   return (
@@ -244,22 +244,22 @@ export const splitCues = (text: string, maxChars = 42, maxLines = 2) => {
   return cues;
 };
 
-export const Caption = ({ text }: { text: string }) => {
+export const Caption = ({ text, start, length }: { text: string; start: number; length?: number }) => {
   const u = useUnit();
   const portrait = usePortrait();
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const cues = splitCues(text);
-  const words = cues.map((c) => c.split(/\s+/).length);
+  const words = cues.map((cue) => cue.split(/\s+/).length);
   const total = words.reduce((a, b) => a + b, 0);
-  let start = 0;
+  const span = length ?? durationInFrames - start - dur.short;
+  let at = start;
   let index = 0;
   for (let i = 0; i < cues.length; i++) {
-    const length = (words[i] / total) * durationInFrames;
-    if (frame >= start) index = i;
-    start += length;
+    if (frame >= at) index = i;
+    at += (words[i] / total) * span;
   }
-  const p = useProgress(4, dur.short);
+  const p = useProgress(start - 4, dur.short);
   return (
     <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: (portrait ? 500 : 54) * u }}>
       <div

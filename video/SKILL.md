@@ -27,21 +27,23 @@ Not for editing filmed footage alone (see `references/tools.md`, video-use), nor
 | `references/remotion.md` | building and rendering |
 | `references/review.md` | before showing any render, and at each gate |
 | `references/tools.md` | narration, music, captions, generated assets, other skills |
-| `references/plates.md` | rebuilding or improving a film from an existing video, deck or stills |
-| `starter/` | a tested Remotion kit: brand and motion tokens, 4 scene types, velocity-matched seams, camera rig, timed captions, 3 formats, and check scripts for the storyboard, narration and MP4 |
+| `references/plates.md` | rebuilding or improving a film from an existing video, deck or stills; generating missing plates; 9:16 reframes |
+| `references/reviewer.md` | launching or resuming the independent reviewer agent (exact prompt, method, scorecards) |
+| `starter/` | a tested Remotion kit: brand and motion tokens, 5 scene kinds (title, point, screen, plate, end), velocity-matched seams, camera rig, per-scene VO with timed captions, music and room automation with a swell into the turn, stems, 3 formats, and the check scripts below |
+| `starter/scripts/` | `check-storyboard.ts` (plan, pacing, turn window), `beats.py` (fit the track, cuts on beats), `vo-check.sh` (takes, `vo.json`), `say-check.sh` (brand pronunciation), `check-mp4.sh`, `arc-check.sh` (arc on the music stem), `edge-check.sh` (OCR for clipped text), `master.sh` (loudness) |
 
 ## Pipeline: one-way gates
 
 Run the stages in order. Each stage leaves a file in `video/<slug>/` and ends at a gate. A gate the user closed is not reopened without saying so. Show the user the artifact at the gates marked **ask**; decide the rest yourself and record the decision in the file.
 
 1. **Brief** → `brief.md`. Find 1–3 reference films and note their grammar (`references/story.md` § Idea). Audience, the one sentence the viewer should repeat, length, formats, platform, three tone words, must-haves, exclusions, language(s), who approves. Fill gaps from the brand file; ask only what changes the film. **ask**
-2. **Idea and script** → `script.md`. Follow `references/story.md`: protagonist and change in one sentence, arc (fall then rise), concrete moments, VO within the word budget, the turn at 65–75 %, the closing line. Read it aloud at 2.3 words/s and time it. Score three idea options and recommend one; include the voice direction plan and the spoken form of every brand term. **ask**
-3. **Storyboard and scene list** → `storyboard.md`. One row per shot with the fields in `references/craft.md` § Scene list, including each seam. Pick and measure the music now; anchor cuts to its beats or phrases. Run `npx tsx scripts/check-storyboard.ts`.
+2. **Idea and script** → `script.md`. Follow `references/story.md`: protagonist and change in one sentence, arc (fall then rise), concrete moments, VO within the word budget, the turn at 65–75 %, the closing line. Read it aloud at 2.3 words/s and time it. Score three idea options and recommend one; include the voice direction plan and the spoken form of every brand term, picked with `sh scripts/say-check.sh <term> <form1> <form2> <form3>` (the form Whisper hears as the right words). **ask**
+3. **Storyboard and scene list** → `storyboard.md`. One row per shot with the fields in `references/craft.md` § Scene list, including each seam. Pick and measure the music now: `python scripts/beats.py fit <track> <film seconds> public/music.wav` so its ending lands on the end card, then `python scripts/beats.py cuts-from-storyboard public/music.wav` to move each cut onto a beat. Give each scene its `music` and `room` level and flag the turn with `turn: true`. Run `npx tsx scripts/check-storyboard.ts` (word rate, seams, pacing of the run-up against the build, turn position; it prints the turn window).
 4. **Style frames** → render 3 stills in the final pipeline (opening, busiest middle shot, end card) at delivery size, with `npx remotion still`. Lock grid, type scale, palette, grain. A separate reviewer agent checks them first (`references/review.md` § Who reviews). **ask**
 5. **Animatic** → the scenes at real length with scratch VO (macOS `say` or Kokoro) and the music, rendered at `--scale=0.5`. Locks timing.
 6. **Animation** → full build in Remotion following `references/remotion.md` and the official `remotion-best-practices` skill.
-7. **Sound** → final VO measured with `scripts/vo-check.sh`, music edit, sound accents, mix to −14 LUFS integrated, −1 dBTP (`references/craft.md` § Sound).
-8. **Review and delivery** → a separate reviewer agent runs `references/review.md` on the sheets, `scripts/check-mp4.sh` on the MP4, and returns the scorecard (/10 per category) and P0/P1/P2 notes. Fix every P0 and P1, re-render, and send the new cut back to the same reviewer; repeat until the average is ≥ 8 or two rounds pass, then change the plan (new plates, new idea). Report the scores of every round. **ask**
+7. **Sound** → final VO as `public/vo/<scene id>.wav`, measured with `sh scripts/vo-check.sh public/vo/*.wav` and written to `src/vo.json` with `--json`; sound accents; mix to −14 LUFS integrated, −1 dBTP with `scripts/master.sh` (`references/craft.md` § Sound). Render the music stem (`--props` with `"stems":"music"`, `references/remotion.md` § Commands) and run `sh scripts/arc-check.sh out/music.wav <turn start> <turn end>`: the turn must sit ≥ 4 dB above the setup on the music itself, not only in the mix.
+8. **Review and delivery** → a separate reviewer agent runs `references/review.md` on the sheets, `scripts/check-mp4.sh`, `scripts/arc-check.sh` (music stem) and `scripts/edge-check.sh` (clipped text, every format) on the renders, and returns the scorecard (/10 per category) and P0/P1/P2 notes. Fix every P0 and P1, re-render, and send the new cut back to the same reviewer; repeat until the average is ≥ 8 or two rounds pass, then change the plan (new plates, new idea). Report the scores of every round. **ask**
 
 Improving an existing video: the brief and the script are rewritten first (`references/story.md`); keeping the old script and cleaning the pictures gives the same film. Plates from the old video follow `references/plates.md`.
 
@@ -72,9 +74,12 @@ cd <slug>
 npx remotion add @remotion/transitions @remotion/media @remotion/google-fonts
 cp -R <this skill>/starter/src/. src/ && cp -R <this skill>/starter/public/. public/ && cp -R <this skill>/starter/scripts .
 npx tsc --noEmit && npx tsx scripts/check-storyboard.ts && npx remotion studio
+uv venv .venv && uv pip install --python .venv librosa soundfile   # for scripts/beats.py; add kokoro for say-check.sh
 ```
 
-`--skills` installs Remotion's 14 official agent skills into the project; follow `remotion-best-practices` for API details. Edit `src/storyboard.ts` (scenes, VO, seconds) and `src/brand.ts` for another brand. Compositions: `Landscape` 1920×1080, `Portrait` 1080×1920, `Square` 1080×1080, all 30 fps.
+On macOS, keep the project outside `~/Documents`: Chrome headless cannot read files there (TCC) and every render dies with "icudtl.dat not found"; otherwise pass `--browser-executable=<a chrome-headless-shell outside it>`. `edge-check.sh` uses tesseract (`brew install tesseract`) or, without it, the macOS Vision framework; `say-check.sh` needs `whisper-cli` and a ggml model.
+
+`--skills` installs Remotion's 14 official agent skills into the project; follow `remotion-best-practices` for API details. Edit `src/storyboard.ts` (scenes, VO, seconds, levels) and `src/brand.ts` for another brand; plates go in `public/plates/` (16:9), their overlays in `src/overlays.tsx`. Compositions: `Landscape` 1920×1080, `Portrait` 1080×1920, `Square` 1080×1080, all 30 fps.
 
 ## Report
 

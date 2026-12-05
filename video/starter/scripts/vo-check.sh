@@ -1,5 +1,16 @@
 #!/bin/sh
 set -eu
+if [ "${1:-}" = "--json" ]; then
+  shift
+  printf '{'
+  sep=""
+  for f in "$@"; do
+    printf '%s\n  "%s": %s' "$sep" "$(basename "$f" .wav)" "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")"
+    sep=","
+  done
+  printf '\n}\n'
+  exit 0
+fi
 for f in "$@"; do
   total=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
   log=$(ffmpeg -nostats -i "$f" -af silencedetect=n=-40dB:d=0.25 -f null - 2>&1)
@@ -9,3 +20,4 @@ for f in "$@"; do
   printf '%s\tfile %.2fs\tspeech %ss\tlead %ss\n' "$f" "$total" "$speech" "${lead:-0}"
 done
 echo "words/s = words in the line / speech; over 2.9 rushed, under 2.1 slow: rewrite the line, never speed up the audio"
+echo "write the durations the film plays: sh scripts/vo-check.sh --json public/vo/*.wav > src/vo.json"

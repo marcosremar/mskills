@@ -34,15 +34,17 @@ Scene duration ≈ VO words ÷ 2.4 + 0.5–1 s. Shots 4–8 s in a 60–90 s fil
 | Run-up to the key line | to ~85 % | 0.5–0.7 |
 | Ending | last ~15 % | 1.5–2 |
 
+`check-storyboard.ts` warns when the run-up's mean shot is not shorter than the build's (20–60 %).
+
 - Beat grid: one beat = 1800 / BPM frames (15 at 120 BPM); one 4/4 bar = 240 / BPM s. Main cuts on bars or every 2–4 beats, 1–2 frames early [practice].
 - Hold 12–24 frames of stillness or near-silence before the key line, reveal or logo [practice].
 - One collision cut (problem image → solution image) at the turn (Eisenstein, *Film Form*, 1949).
 ### Mix as an arc
 
-- Give each scene a music level and a room-tone level in the storyboard (`music`, `room`), and automate the volume from them; ramp over ~8 frames at each seam.
+- Give each scene a music level and a room-tone level in the storyboard (`music`, `room`), and automate the volume from them; ramp over ~8 frames at each seam (`starter/src/mix.ts` does this, and swells into the scene flagged `turn: true`).
 - Fall: music out, room tone up (never digital silence). Tension: music low. Turn: swell from the end of the last line into the payoff, ≥ +4 dB measured. Resolve: music at its natural ending on the end card.
 - Library tracks are flat (measured with librosa RMS per 4 s: Incompetech "Inspired" stays within ±1 dB for 2 min); the arc comes from the edit and the automation, not the track.
-- Cut the track on its beats (librosa `beat_track`) so its own ending lands on the end card: drop whole bars from the middle with a 0.08 s crossfade.
+- Cut the track on its beats (librosa `beat_track`) so its own ending lands on the end card: drop whole bars from the middle with a 0.08 s crossfade (`python scripts/beats.py fit <track> <seconds> public/music.wav`). Check where the track's own ending starts: a long fade-out fitted to a short film can sit under the turn and kill the swell; fit it a few seconds past the film's end and let the automation fade it, then confirm with `arc-check.sh` on the music stem.
 - Room tone: crowd walla made from TTS sentences in several languages, overlapped, `lowpass=1600,highpass=120,aecho`, loudnorm −26 LUFS, looped; or a recorded ambience with its licence.
 
 ## Seams
