@@ -28,7 +28,7 @@ scenes.forEach((s, i) => {
   const w = words(s.vo);
   const speech = s.seconds - 1;
   if (s.vo && w / speech > MAX_WPS) problems.push(`${s.id}: ${w} words in ${s.seconds}s, over ${MAX_WPS} words/s; cut words or lengthen`);
-  if (s.vo && /\d/.test(s.vo)) problems.push(`${s.id}: digits in VO; write numbers as words`);
+  if (s.vo && /(^|[^A-Za-z])\d/.test(s.vo)) problems.push(`${s.id}: a number in digits in VO; write it as words (names like M5 or v2 are fine)`);
   if (i === 0 && s.vo && words(s.vo.split(/[.!?]/)[0]) > 8) problems.push(`${s.id}: first sentence over 8 words`);
   if (frames(s) > 4 * FPS && !s.vo && !s.text && !s.caption && s.kind !== "end") problems.push(`${s.id}: over 4 s with no VO or on-screen text; check something new happens`);
 });

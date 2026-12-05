@@ -48,7 +48,7 @@ CORRECTIONS LOG (filled after publish):
 
 **Worked example: "Parakeet TDT 0.6B v2 in 100 seconds"** (EN, 2.6 words/s ≈ 260 words; FR/PT scripts written separately, ~15–20 % longer before cuts).
 
-Sources: S1 model card huggingface.co/nvidia/parakeet-tdt-0.6b-v2 (release 2025-05-01; 600 M params; CC-BY-4.0; English only; 6.05 average WER on the Open ASR Leaderboard, greedy, no LM; RTFx 3380 at batch 128; up to 24 min per pass; ~120 000 h of training audio, 110 000 h pseudo-labelled; WER 11.88 at SNR 0) · S2 Open ASR Leaderboard, huggingface.co/spaces/hf-audio/open_asr_leaderboard (read the rank on the day you record) · S3 Xu et al. 2023, "Efficient Sequence Transduction by Jointly Predicting Tokens and Durations", arXiv 2304.06795 (up to 2.82× faster inference than a conventional transducer on ASR).
+Sources: S1 model card huggingface.co/nvidia/parakeet-tdt-0.6b-v2 (release 2025-05-01; 600 M params; CC-BY-4.0; English only; 6.05 average WER on the Open ASR Leaderboard, greedy, no LM; RTFx 3380 at batch 128; up to 24 min per pass; ~120 000 h of training audio, 110 000 h pseudo-labelled; WER 11.88 at SNR 0) · S2 Open ASR Leaderboard, huggingface.co/spaces/hf-audio/open_asr_leaderboard (read the rank on the day you record; its results file returned 401 without a Hugging Face login on 2026-12-05: log in with a read token, or chart the model only against itself and say rivals were not verified) · S3 Xu et al. 2023, "Efficient Sequence Transduction by Jointly Predicting Tokens and Durations", arXiv 2304.06795 (up to 2.82× faster inference than a conventional transducer on ASR).
 
 | Time | VO (excerpt) | On screen | Source |
 |---|---|---|---|
@@ -57,7 +57,7 @@ Sources: S1 model card huggingface.co/nvidia/parakeet-tdt-0.6b-v2 (release 2025-
 | 20–45 | "Normal transducers check the audio frame by frame. TDT also predicts how many frames to skip." | motion graphic: frames, a token, a jump | S3 |
 | 45–75 | "On the Open ASR Leaderboard it averages about six words wrong in a hundred." | bar chart, axis from 0, rivals as of the recording date | S2, date on chart |
 | 75–90 | "But: English only, and in loud noise errors roughly double." | limit card: 6.05 → 11.88 WER at SNR 0 | S1 limitations |
-| 90–100 | "If you need local English captions, try it this week. For French or Portuguese, wait." | the one install line; end card | own verdict |
+| 90–100 | "If you need local English captions, try it this week." (Update before reuse: NVIDIA released parakeet-tdt-0.6b-v3 with 25 European languages on 2025-08-04, so the old "for French or Portuguese, wait" is false.) | the one install line; end card | own verdict |
 
 ## 4. Measured references (one recent video each, 480p, auto-subs or whisper base.en)
 
@@ -104,6 +104,8 @@ One palette, one type scale and one ident per series; the content of every episo
 
 ## 7. Never do (on top of `../youtube.md` § 3) and review checks
 
+- [ ] A newer version of the model, paper or product exists? Search the vendor's page and Hugging Face for v+1 on the day; an outdated verdict is a P0.
+- [ ] Your own test is in the episode, timed and scored. Speech model example (Mac): `uv pip install mlx-audio`, load once, time the first and a warm pass on your own narration, then the word error rate against the script with numbers normalised (`jiwer`); say on screen that clean synthetic speech is the easy case.
 - [ ] A script shape with swapped nouns, or an episode without your own test, check or verdict: each episode needs a new angle and original analysis to stay clear of "inauthentic content" (support.google.com/youtube/answer/1311392) [official].
 - [ ] A chart screenshot from the lab as the only evidence, a truncated bar axis, a chart without date and source.
 - [ ] A rumour told as fact, or a "confirmed" not traced to a primary source.

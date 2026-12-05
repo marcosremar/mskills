@@ -78,7 +78,7 @@ For a short job (a hero loop, a 15 s cut-down, a script only), run only the stag
 6. **Seams with a cause, never a fade on every cut.** Cut on the move with matched direction and speed (`starter/src/seams.tsx`); one main direction; landed text still while the world moves. Nothing from the Banned list in `references/review.md`.
 7. **Every animation is driven by `useCurrentFrame()` with easing or a spring.** No linear moves except constant drift; no CSS transitions; no `Math.random()`.
 8. **Music first, measured, cut to its beats or phrases.** The VO is the master track; the music ducks 12–18 dB under it.
-9. **Captions on every cut that has VO, and the film works muted.** Text contrast ≥ 4.5:1, inside title-safe, and in 9:16 inside y 360–1420 px.
+9. **Captions on every cut that has VO, and the film works muted.** Burned in for social and the site; for YouTube long-form an uploaded `.srt` (or `.vtt`) counts, made from the VO text and timings, and the Short is burned in. Text contrast ≥ 4.5:1, inside title-safe, and in 9:16 inside y 360–1420 px.
 10. **Look at the frames.** Never call a video done from a successful render; open the stills and the MP4 frames and judge them against `references/review.md`.
 11. **Render only when the user asked for the final file.** Stills, animatic and Studio preview are fine at any time.
 12. **Licences recorded.** Every music track, voice, font, image and footage clip has its source and licence in `video/<slug>/credits.md`. Remotion is free for individuals and companies up to 3 people; above that a company licence is needed.
