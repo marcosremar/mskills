@@ -104,7 +104,8 @@ The hook is words + motion + (a face or the product working) in the first frame,
 3. Loop check: the last frame must match the first.
    ```bash
    ffmpeg -v error -i out/portrait.mp4 -frames:v 1 first.png
-   ffmpeg -v error -sseof -0.1 -i out/portrait.mp4 -update 1 last.png
+   n=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 out/portrait.mp4)
+   ffmpeg -v error -i out/portrait.mp4 -vf "select=eq(n\,$((n-1)))" -frames:v 1 last.png   # by frame index: -sseof fails silently when the audio is longer
    ffmpeg -i first.png -i last.png -lavfi ssim -f null - 2>&1 | grep -o 'All:[0-9.]*'   # ≥ 0.90 for a loop
    ```
 4. Cut the master down to three variants, from the same project, as props or duplicated storyboard entries, never re-encoded from each other:

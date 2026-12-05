@@ -107,7 +107,7 @@ Free, scriptable (not for monetized YouTube: third parties claim Kevin MacLeod t
 ## Captions
 
 - Captions come from the script text, not from the transcription: align the authored words to Whisper's word timings and fail if any word is lost. Limits: ≤ 2 lines, ≤ 42 characters per line, ≥ 1 s on screen, broken at clauses (higgsfield `audio_to_captions.py`). The starter's `Caption` splits each scene's `vo` into cues within those limits and spreads them over the scene by word count; replace the spread with Whisper timings when there is real VO.
-- Timed word captions: `npx remotion add @remotion/whisper-webgpu @huggingface/transformers`, then `npx remotion whisper transcribe public/vo.mp3` → `public/vo-captions.json` (`Caption` type from `@remotion/captions`); CPU fallback `@remotion/install-whisper-cpp` (16 kHz WAV in). Display with the official `remotion-captions` skill.
+- Timed word captions: `npx remotion add @remotion/whisper-webgpu @huggingface/transformers`, then `npx remotion whisper transcribe public/vo.mp3` → `public/vo-captions.json` (`Caption` type from `@remotion/captions`); CPU fallback `@remotion/install-whisper-cpp` (16 kHz WAV in). Display with the official `remotion-captions` skill. Without Node Whisper: `whisper-cli -m <ggml model> -f vo.wav -ml 1 -sow -ojf -of vo` gives one word per segment with times in `vo.json` (`-ml 1` max one word, `-sow` split on word).
 - Existing `.srt`: import with the captions skill.
 
 ## Generated footage and images

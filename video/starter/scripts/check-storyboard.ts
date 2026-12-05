@@ -52,7 +52,8 @@ const turn = scenes.findIndex((s) => s.turn);
 if (turn < 0) warnings.push("no scene has turn: true; the music swell and the arc check need one");
 else {
   const share = cuts[turn] / total;
-  if (share < 0.55 || share > 0.8) warnings.push(`turn starts at ${(share * 100).toFixed(0)} % of the film; aim for 65-75 %`);
+  if (total / FPS >= 30 && (share < 0.55 || share > 0.8)) warnings.push(`turn starts at ${(share * 100).toFixed(0)} % of the film; aim for 65-75 %`);
+  if (total / FPS < 30 && share > 0.8) warnings.push(`turn starts at ${(share * 100).toFixed(0)} %; under 30 s the payoff can land early, but leave room to see it`);
   console.log(`turn window ${(cuts[turn] / FPS).toFixed(2)} ${(ends[turn] / FPS).toFixed(2)} (pass to scripts/arc-check.sh)`);
 }
 
