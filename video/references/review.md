@@ -84,6 +84,16 @@ python scripts/beats.py cuts-from-storyboard public/music.wav     # each cut aga
 - [ ] No clipped text in any format: `edge-check.sh` on every render; open each flagged frame. A flag on a seam frame (blurred, mid-move) is the seam carrying the text out, not a clip; a flag on a settled frame is a P0. OCR misses stylized and tiny text, so a pass is not proof: the 360 px sheet still gets looked at.
 - [ ] Brand terms said right: Whisper the VO and compare each term's spoken form; `sh scripts/say-check.sh <term> <form1> … <form4>` synthesizes each spelling and prints what Whisper heard; keep the one heard as the intended words. Whisper cannot spell an unknown brand ("ucast.me" may come back as "UCast, me" or "Ucasme"), so this checks the sound, not the spelling.
 
+## Platform (before publishing; details in `youtube.md` and `social.md`)
+
+- [ ] Family and platform named in the brief; the family guide in `references/families/` read.
+- [ ] AI label set where the platform requires it: realistic synthetic people or scenes, or a realistic AI voice (Instagram "AI info", TikTok AIGC label, YouTube "AI use" for realistic synthetic scenes).
+- [ ] Music cleared for the platform: YouTube Audio Library for a monetized channel (CC BY tracks get third-party Content ID claims); Meta Sound Collection or a commercially licensed track for business Reels; TikTok Commercial Music Library for business TikTok.
+- [ ] Original, not reused: no other app's watermark, no reposted clips without commentary or a test of our own; a series varies its structure and adds analysis each episode (YouTube "inauthentic content").
+- [ ] Title and thumbnail promise only what the video shows; no keyword lists in the description; no QR code in TikTok videos.
+- [ ] 9:16 text in y 360–1420 and clear of the right 120 px; for a post boosted as a Meta ad, key text above y 1250.
+- [ ] LinkedIn: native upload with burned-in captions.
+
 ## Credits
 
 - [ ] `credits.md` lists every track, voice, font, image and clip with source and licence; Remotion licence status noted.
