@@ -83,7 +83,7 @@ How enforcement works:
 - A face, if any, fills ¼–⅓ of the frame, away from the text (vidiq.com/blog/post/youtube-thumbnail-design-tips) [vendor]. Never a real person's face edited to say or feel something.
 - Check it at 168×94 px (phone feed); keep text off the bottom-right corner, where the duration badge sits [practice].
 - The thumbnail and the first 5 s show the same thing: YouTube's advice for the "Intro" metric is that title, thumbnail and opening match. support.google.com/youtube/answer/9314415 [official]
-- Title ≤ 100 characters (support.google.com/youtube/answer/57404) [official]; the words that matter in the first ~60, where it gets cut [unverified]. Name the thing and the claim: "<Model> beats <rival> at <task>? I tested it."
+- Title ≤ 100 characters (support.google.com/youtube/answer/57404) [official]; the words that matter in the first ~60, where it gets cut [unverified]. Name the thing and the claim: "<Model> beats <rival> at <task>? I tested it." A "tested" or "we checked" tag names what your own test measured, and when a lab number and your number differ, both appear side by side in the same unit ("NVIDIA: ~1 s. Our MacBook: ~30 s."). Before upload, point every word of the title and the thumbnail to the frame that proves it; a word with no frame is a P0.
 - Run **Test & Compare** on every long video: up to 3 titles, thumbnails or both; the winner is picked by watch-time share, not CTR; desktop Studio only, not for Shorts or made-for-kids; ~2 weeks. support.google.com/youtube/answer/13861714 [official]
 
 ## 6. Upload checklist

@@ -52,7 +52,7 @@ Sources: S1 model card huggingface.co/nvidia/parakeet-tdt-0.6b-v2 (release 2025-
 
 | Time | VO (excerpt) | On screen | Source |
 |---|---|---|---|
-| 0–8 | "On a data-centre GPU, in batches, this model transcribes an hour of audio in about a second." | terminal: 60 min WAV in, text out, timer | S1 (RTFx 3380, batch 128); your own run on your machine shown as such |
+| 0–8 | "On a data-centre GPU, in batches, this model transcribes an hour of audio in about a second." | a batch of files moving through at once, the lab's number labelled as the lab's (one pass is capped at 24 min, so never one 60-min file) | S1 (RTFx 3380, batch 128); your own run on your machine shown as such |
 | 8–20 | "It's Parakeet TDT, 600 million parameters, from NVIDIA, free under CC-BY." | title card + model card | S1 |
 | 20–45 | "Normal transducers check the audio frame by frame. TDT also predicts how many frames to skip." | motion graphic: frames, a token, a jump | S3 |
 | 45–75 | "On the Open ASR Leaderboard it averages about six words wrong in a hundred." | bar chart, axis from 0, rivals as of the recording date | S2, date on chart |
@@ -113,6 +113,8 @@ One palette, one type scale and one ident per series; the content of every episo
 - [ ] An AI narrator without disclosure where `../youtube.md` § 4 requires it; own voice is preferred for a news channel (trust, corrections said by you) [practice]. Voices in `../tools.md` § Narration.
 - [ ] A Short that only works with the long video's context, or with a third-party clip over 60 s.
 - Review adds to `../review.md`: open the claims table and tick every number against its source on screen; every chart's axis min = 0 for bars; every third-party frame has a lower third; limits beat present; corrections line ready in the description template.
+
+**Seams for news:** a hard cut whenever the evidence changes (a new source, chart or test); one accent move at most (a blur or push into the own test); the own-test result on screen within 1 s of the turn, never an empty terminal.
 
 ## 8. Remotion recipe
 

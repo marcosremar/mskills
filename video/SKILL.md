@@ -79,9 +79,10 @@ For a short job (a hero loop, a 15 s cut-down, a script only), run only the stag
 7. **Every animation is driven by `useCurrentFrame()` with easing or a spring.** No linear moves except constant drift; no CSS transitions; no `Math.random()`.
 8. **Music first, measured, cut to its beats or phrases.** The VO is the master track; the music ducks 12–18 dB under it.
 9. **Captions on every cut that has VO, and the film works muted.** Burned in for social and the site; for YouTube long-form an uploaded `.srt` (or `.vtt`) counts, made from the VO text and timings, and the Short is burned in. Text contrast ≥ 4.5:1, inside title-safe, and in 9:16 inside y 360–1420 px.
-10. **Look at the frames.** Never call a video done from a successful render; open the stills and the MP4 frames and judge them against `references/review.md`.
-11. **Render only when the user asked for the final file.** Stills, animatic and Studio preview are fine at any time.
-12. **Licences recorded.** Every music track, voice, font, image and footage clip has its source and licence in `video/<slug>/credits.md`. Remotion is free for individuals and companies up to 3 people; above that a company licence is needed.
+10. **A FAIL blocks delivery.** Any check script that prints FAIL (edge-check, check-mp4, duck-check, arc-check, check-storyboard) stops the render from going to `out/final*`, unless REVIEW.md waives that exact FAIL by name with the reason. Self-grading a known breach below P1 is not a waiver. Each format gets its own layout (a 9:16 is laid out inside y 400–1380, x ≤ 940), never the 16:9 layout re-rendered tall.
+11. **Look at the frames.** Never call a video done from a successful render; open the stills and the MP4 frames and judge them against `references/review.md`.
+12. **Render only when the user asked for the final file.** Stills, animatic and Studio preview are fine at any time.
+13. **Licences recorded.** Every music track, voice, font, image and footage clip has its source and licence in `video/<slug>/credits.md`. Remotion is free for individuals and companies up to 3 people; above that a company licence is needed.
 
 ## Setting up a project
 

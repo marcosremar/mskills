@@ -222,6 +222,8 @@ export const EndScene = ({ cta, url }: { cta: string; url: string }) => {
   );
 };
 
+const WEAK = new Set("a an the of on in at to for with and or but my your his her its our their de da do das dos la le les un une des du au à em no na o os as e um uma".split(" "));
+
 export const splitCues = (text: string, maxChars = 42, maxLines = 2) => {
   const lines: string[] = [];
   for (const sentence of text.split(/(?<=[.!?])\s+/).filter(Boolean)) {
@@ -233,8 +235,10 @@ export const splitCues = (text: string, maxChars = 42, maxLines = 2) => {
     let line = "";
     for (const word of sentence.split(/\s+/)) {
       if (line && (line + " " + word).length > maxChars) {
-        lines.push(line);
-        line = word;
+        const parts = line.split(" ");
+        const tail = parts.length > 1 && WEAK.has(parts[parts.length - 1].toLowerCase()) ? parts.pop() : undefined;
+        lines.push(parts.join(" "));
+        line = tail ? tail + " " + word : word;
       } else line = line ? line + " " + word : word;
     }
     lines.push(line);

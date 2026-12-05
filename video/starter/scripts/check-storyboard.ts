@@ -14,6 +14,7 @@ const boardName = boardArg > 0 ? process.argv[boardArg + 1] : "demo";
 const board = (boards as unknown as Record<string, VideoProps | undefined>)[boardName];
 if (!board?.scenes) throw new Error(`no storyboard export named ${boardName} in src/storyboard.ts`);
 const scenes: Scene[] = board.scenes;
+const ONE_TAKE = process.argv.includes("--one-take");
 const starts = sceneStarts(scenes);
 const total = totalFrames(scenes);
 const cuts = scenes.map((s, i) => (i === 0 ? 0 : visibleCut(s, starts[i])));
@@ -38,9 +39,9 @@ const vo = scenes.reduce((a, s) => a + words(s.vo), 0);
 const seams = scenes.slice(1).map((s) => s.seam ?? "left");
 const lateral = new Set(seams.filter((s) => s !== "push" && s !== "pull" && s !== "cut"));
 const commonest = Math.max(0, ...[...new Set(seams)].map((k) => seams.filter((s) => s === k).length));
-if (seams.length >= 5 && commonest / seams.length > 0.6) problems.push(`${commonest} of ${seams.length} seams are the same kind; mix hard cuts on the beat with one or two moves that mean something`);
-if (lateral.size > 1) problems.push(`seams change direction (${[...lateral].join(", ")}); keep one main direction, save others for meaning`);
-for (let i = 2; i < scenes.length; i++)
+if (!ONE_TAKE && seams.length >= 5 && commonest / seams.length > 0.6) problems.push(`${commonest} of ${seams.length} seams are the same kind; mix hard cuts on the beat with one or two moves that mean something`);
+if (!ONE_TAKE && lateral.size > 1) problems.push(`seams change direction (${[...lateral].join(", ")}); keep one main direction, save others for meaning`);
+for (let i = 2; i < scenes.length && !ONE_TAKE; i++)
   {
     const size = (s: (typeof scenes)[number]) => s.shot ?? s.kind;
     if (size(scenes[i]) === size(scenes[i - 1]) && size(scenes[i]) === size(scenes[i - 2])) problems.push(`${scenes[i].id}: three ${size(scenes[i])} shots in a row; vary the shot size`);

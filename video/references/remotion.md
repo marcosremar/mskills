@@ -64,6 +64,8 @@ Audio: `--props='{"music":"music.wav","room":"room.wav"}'` (files in `public/`; 
 
 Write each cut as its own export in `src/storyboard.ts` (`export const short: VideoProps = {...}`), register the format with `defaultProps={short}`, and check it by name: `npx tsx scripts/check-storyboard.ts --board short --pace short`, `python scripts/beats.py cuts-from-storyboard public/music.wav --board short`. A cut-down is re-edited from the master's scenes (new hook, fewer shots), never cropped from the master's render.
 
+One-take films (a single continuous shot of one UI, as 3 of 7 measured launch films are): `--one-take` skips the seam and shot-variety checks; the storyboard is then a timing table of beats, and variety comes from the camera and the UI's own state changes.
+
 Pace by family: `--pace default` 2.1–2.9 words/s (explainer, product), `brand` 1.1–1.9 (measured brand films read at 67–111 wpm), `news` 2.6–3.5 (155–206 wpm measured), `short` 2.1–3.2.
 
 ## Pitfalls
