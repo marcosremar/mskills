@@ -99,7 +99,7 @@ KOKORO_PY=.venv/bin/python sh scripts/say-check.sh ucast.me "ucast.me" "you cast
 - `--color-space=bt709` avoids washed-out colour (default becomes bt709 in Remotion 5).
 - `--scale=2` renders a 1080p composition at 4K.
 - Gradients band in JPEG frames: use `--image-format=png` for stills, low CRF, and grain.
-- Hero loop for the web: render H.264 and also `--codec=vp9` (.webm); keep it small; make the last frame match the first.
+- Hero loop for the web: see `families/loop.md` § 5 (one near-lossless master, the web encodes by ffmpeg).
 - Social upload: `ffmpeg -i in.mp4 -c:v libx264 -crf 18 -pix_fmt yuv420p -color_range tv -movflags +faststart -c:a aac -b:a 192k out.mp4`; add a silent AAC track if there is no sound (some platforms reject video without audio).
 - Seamless hero loop: rotate it so frame 1 is the finished picture, check first vs last frame, and for a GIF use `paletteuse=dither=none` (charlie947 `loop-cover`).
 - Test renders for a company licence: `--license-key=<key> --is-production=false`.

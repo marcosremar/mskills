@@ -58,7 +58,7 @@ Ask before the brief, in two rounds, with the AskUserQuestion tool when the harn
 ### Loop (`families/loop.md`)
 1. **Where.** A site hero behind a headline (Recommended) · A video opener or sting · A social background.
 2. **Motion idea.** Subtitles in several languages drifting (Recommended for ucast.me) · An abstract brand gradient · Rebuilt UI moving · A logo build.
-3. **Text.** The headline in HTML over the video (Recommended: accessible, editable) · Text burned into the video.
+3. **Headline position and text.** Left half (Recommended: the motion lives on the right) · Centred (motion only at the edges, ≤ 20 % opacity) · Top third; paste the headline so the clear zone is sized to it. Text in HTML over the video (Recommended: accessible, editable) · Text burned into the video.
 4. **Length.** 6 s · 8 s (Recommended) · 15 s.
 
 ## After the answers

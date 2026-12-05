@@ -92,11 +92,17 @@ Register it as `<Composition id="HeroLoop" component={HeroLoop} fps={30} width={
 
 Other ways to close a loop: a pose loop ends on its first pose (hold ≥ 6 frames at both ends); a scene that cannot close renders 1 s longer and crossfades its tail into its head (`ffmpeg -i in.mp4 -filter_complex "[0]trim=0:1,setpts=PTS-STARTPTS[h];[0]trim=8:9,setpts=PTS-STARTPTS[t];[t][h]xfade=fade:duration=1:offset=0[x];[0]trim=1:8,setpts=PTS-STARTPTS[b];[b][x]concat" out.mp4` for a 9 s render → 8 s loop) [practice]; tested on the 8 s render cut to a 7 s loop: seam SSIM 0.934 vs step 0.937.
 
+**Discrete states (subtitles, cards, words).** Split the period into N equal segments (`seg = durationInFrames / N`, a whole number). Shift the clock half a segment so frame 0 is mid-hold: `shifted = (frame + seg/2) % durationInFrames; index = floor(shifted / seg); local = shifted % seg`. Never leave the slot empty: hand over in one move, old leaving and new entering together in a masked box over the last 12–16 frames of the segment (`p = interpolate(local, [seg-16, seg-2], [0,1], {easing})`, old at `translateY(-p·110 %)`, new at `(1-p)·110 %`). A follower (a phone after the screen) hands over a few frames later; shift the leader earlier rather than the follower past `seg`. Tested: 14-frame handover per 2 s segment reads well (run 03).
+
+**Continuous ticker.** Set it in the mono face and compute the tile from the characters: `tile = text.length × fontSize × (0.6 + letterSpacingEm)` (JetBrains Mono advance 0.6 em), `white-space: pre`, 3 copies, `translate(-t·tile)`; a proportional face leaves an uneven gap at the join.
+
+**Rings.** `p = (t·k + i/n) % 1`, radius from p, opacity `sin(πp)` so each ring is invisible at its wrap; k whole cycles per loop.
+
 ## 5. Web delivery: a near-lossless master, web encodes from it
 
 ```bash
 npx remotion render HeroLoop out/master.mp4 --crf=12 --image-format=png --pixel-format=yuv420p --color-space=bt709 --muted
-ffmpeg -i out/master.mp4 -an -c:v libsvtav1 -crf 40 -preset 6 -pix_fmt yuv420p out/hero-av1.mp4
+ffmpeg -i out/master.mp4 -an -c:v libsvtav1 -crf 40 -preset 6 -pix_fmt yuv420p -movflags +faststart out/hero-av1.mp4
 ffmpeg -i out/master.mp4 -an -c:v libvpx-vp9 -crf 38 -b:v 0 -row-mt 1 -deadline good -cpu-used 2 out/hero.webm
 ffmpeg -i out/master.mp4 -an -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart out/hero.mp4
 ffmpeg -i out/master.mp4 -frames:v 1 -q:v 4 out/poster.jpg    # or cwebp -q 70 for a 12 KB WebP
@@ -132,6 +138,10 @@ Measured on the 8 s test loop: AV1 164 KB (SSIM 0.997 vs master), VP9 154 KB (0.
 - `prefers-reduced-motion: reduce`: show the poster, do not play. 6 of the 10 sites in § 3 ship a reduced-motion CSS rule; Stripe, Framer, Superhuman and Spotify do not [observed]. `aria-hidden="true"` on a purely decorative video; if it carries meaning, the HTML around it says the same thing.
 
 ## 7. Never do, and review checks
+
+Headline over the loop: a headless browser screenshot of a looping `<video>` hangs, so mock the page in Remotion: a `HeroPreview` composition renders `<HeroLoop />` plus the h1 and subline as absolutely positioned divs at their CSS sizes; `npx remotion still HeroPreview out/page-mock.png --frame=<busiest>`. Measure the brightest pixel in the headline zone over every frame: `ffmpeg -i out/master.mp4 -vf "crop=<w>:<h>:<x>:<y>,signalstats,metadata=print:key=lavfi.signalstats.YMAX" -f null - 2>&1 | grep -o 'YMAX=[0-9]*' | sort -t= -k2 -n | tail -1` (Y ≤ 70 in limited range keeps a near-white headline above 9:1).
+Tail/head strip: `ffmpeg -i out/master.mp4 -vf "select='gte(n\,N-6)',tile=6x1" -frames:v 1 tail.png`, the same with `lt(n\,6)` for head.png, then `ffmpeg -i tail.png -i head.png -filter_complex vstack seam-strip.png`.
+
 
 Never: a VO or a sound the page relies on; the headline or the CTA burned into the video (rebuilt UI text is fine); a fade to black at the seam; a loop that visibly jumps (seam SSIM well below the frame step); `Math.random()` or noise on `frame * k` in a loop (no period); motion under the headline's letters; a flash > 3/s; a file > 2.5 MB at 1080p; autoplay without `muted` and `playsinline`; a loop with no pause control; for ucast.me, a screenshot or capture of the app.
 
