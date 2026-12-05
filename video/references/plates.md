@@ -162,6 +162,12 @@ Cheap moves that make a still feel like it reacts. None replaces a missing react
 - **Two-frame expression swap [untested]:** make one expression edit of the same plate (FLUX Kontext above, ~$0.04), stack it over the original and reveal it through a feathered radial mask over the face, opacity 0→1 over 4–6 frames on the VO beat. Only the face region changes, so the cut is invisible. Check the edit did not shift anything outside the mask (difference blend of the two plates).
 - **Head nod by layer rotation [untested]:** cut the head with a hand-drawn `clip-path` polygon (or the depth/segmentation mask), LaMa-fill behind it, and rotate the head layer 2–3° around the neck point with a spring (down 8 frames, back 10). Larger angles tear the neck line; stay under 4°.
 
+### Measured locally: Z-Image Turbo on an Apple M5 with 16 GB (2026-12-05)
+
+- `uv venv --python 3.12 mflux && uv pip install mflux` (0.24), `HF_HOME` on an external disk (the download is ~31 GB).
+- Quantizing at load time (`-q 4` on every call) peaks at 25 GB and swaps: 16–20 min per image. Save the quantized model once instead: `mflux-save -m z-image-turbo -q 4 --path <dir>` (5.5 GB), then `mflux-generate-z-image-turbo --model <dir> --steps 9 --width 1280 --height 720 --prompt "Flat 2D cartoon illustration, clean line art, soft cel shading. …"`: **51 s per image including load, 8.9 GB peak**.
+- Result: clean cartoon, the requested expression comes out (a lost, worried face), but the drawing style and faces do not match an existing cast; use it for new casts, or a reference-image editor (FLUX.2 klein 4B, Qwen-Image-Edit) to extend an existing one. Apache-2.0 licence (Z-Image Turbo).
+
 ## 7. 9:16 from 16:9 plates
 
 A 16:9 plate scaled to fill 1080×1920 shows only 31.6 % of its width ((9/16)/(16/9)). Reframe each plate on purpose; a centred crop drops the face half the time.
