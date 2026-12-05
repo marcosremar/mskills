@@ -96,7 +96,9 @@ Other ways to close a loop: a pose loop ends on its first pose (hold ≥ 6 frame
 
 **Continuous ticker.** Set it in the mono face and compute the tile from the characters: `tile = text.length × fontSize × (0.6 + letterSpacingEm)` (JetBrains Mono advance 0.6 em), `white-space: pre`, 3 copies, `translate(-t·tile)`; a proportional face leaves an uneven gap at the join.
 
-**Rings.** `p = (t·k + i/n) % 1`, radius from p, opacity `sin(πp)` so each ring is invisible at its wrap; k whole cycles per loop.
+**Rings.** `p = (t·k + i/n) % 1`, radius from p, opacity `sin(πp)` so each ring is invisible at its wrap; k whole cycles per loop; tie the rings to the state changes (one ring per new language) so they move for a reason.
+
+A label that names the state (a language code) moves in the same masked box as its line, never switching before the old line has left.
 
 ## 5. Web delivery: a near-lossless master, web encodes from it
 
@@ -117,10 +119,10 @@ Measured on the 8 s test loop: AV1 164 KB (SSIM 0.997 vs master), VP9 154 KB (0.
   <source src="/hero/hero.webm" type='video/webm; codecs="vp9"'>
   <source src="/hero/hero.mp4" type="video/mp4">
 </video>
-<button class="hero-toggle" aria-pressed="false">Pause background</button>
+<button class="hero-toggle">Pause background</button>
 <script>
   const v = document.querySelector(".hero"), b = document.querySelector(".hero-toggle");
-  const show = () => { b.ariaPressed = v.paused; b.textContent = v.paused ? "Play background" : "Pause background"; };
+  const show = () => { b.textContent = v.paused ? "Play background" : "Pause background"; };
   v.onplay = v.onpause = show; show();
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
   b.onclick = () => (v.paused ? v.play() : v.pause());
@@ -131,6 +133,8 @@ Measured on the 8 s test loop: AV1 164 KB (SSIM 0.997 vs master), VP9 154 KB (0.
 - Order AV1 → VP9 → H.264; a browser skips a `<source>` whose `type` it cannot play (MDN `<source>`) [vendor]. Safari plays AV1 only on hardware decoders, e.g. iPhone 15 Pro (webkit.org/blog/14445, Safari 17) [vendor], so H.264 stays as the last source. `media` on `<video><source>` for a phone-size file is in MDN but cross-browser support is [unverified]; serve 720p by JS if needed.
 - No audio track (`-an`, `--muted`): it wastes bytes, and iOS autoplays a video with no audio track even before `muted` is applied (webkit.org/blog/6784) [vendor]. The text is HTML over the video, never burned in (SEO, translation, crispness). Alpha video needs VP9 alpha (Chrome, Firefox) plus HEVC alpha for Safari [unverified]; prefer no alpha.
 
+- **Phones:** the page crops a 16:9 hero with `object-fit: cover` to about a third of its width at 390×844. Ship a 4:5 or 9:16 version for small screens (`<source media=…>` or JS), or show only the poster there; never let burned-in text or the subject fall outside the crop.
+
 ## 6. Accessibility
 
 - WCAG 2.2.2 (A): moving content that starts automatically, lasts > 5 s and sits beside other content needs "a mechanism for the user to pause, stop, or hide it"; there is no decorative exemption (w3.org/WAI/WCAG22/Understanding/pause-stop-hide) [vendor]. Every hero loop gets a visible pause button (≥ 44 px, keyboard reachable). A sting ≤ 5 s that stops needs none.
@@ -139,6 +143,7 @@ Measured on the 8 s test loop: AV1 164 KB (SSIM 0.997 vs master), VP9 154 KB (0.
 
 ## 7. Never do, and review checks
 
+Phone crop: compute the 390×844 cover crop (`ffmpeg -i out/hero.mp4 -vf "crop=ih*390/844:ih,scale=390:-2" -frames:v 1 mobile.png` on the busiest frame) and look at it; burned-in text cut by the crop or a lost subject is a P1.
 Headline over the loop: a headless browser screenshot of a looping `<video>` hangs, so mock the page in Remotion: a `HeroPreview` composition renders `<HeroLoop />` plus the h1 and subline as absolutely positioned divs at their CSS sizes; `npx remotion still HeroPreview out/page-mock.png --frame=<busiest>`. Measure the brightest pixel in the headline zone over every frame: `ffmpeg -i out/master.mp4 -vf "crop=<w>:<h>:<x>:<y>,signalstats,metadata=print:key=lavfi.signalstats.YMAX" -f null - 2>&1 | grep -o 'YMAX=[0-9]*' | sort -t= -k2 -n | tail -1` (Y ≤ 70 in limited range keeps a near-white headline above 9:1).
 Tail/head strip: `ffmpeg -i out/master.mp4 -vf "select='gte(n\,N-6)',tile=6x1" -frames:v 1 tail.png`, the same with `lt(n\,6)` for head.png, then `ffmpeg -i tail.png -i head.png -filter_complex vstack seam-strip.png`.
 
